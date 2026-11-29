@@ -113,6 +113,9 @@
     map)
   "Keymap for Drawing Mode.")
 
+;; Ensure keymap is active when `boardgame-draw--mode' is non-nil
+(add-to-list 'minor-mode-map-alist (cons 'boardgame-draw--mode boardgame-draw-mode-map))
+
 (defun boardgame-draw--enter-drawing-mode ()
   "Prepare buffer for Drawing Mode entry."
   (when (and boardgame-board--data (not boardgame-draw--mode))
@@ -144,6 +147,10 @@ When disabled, objects are rendered over the edited felt."
       (boardgame-draw--exit-drawing-mode)
     (boardgame-draw--enter-drawing-mode))
   (boardgame-board-refresh))
+
+(defalias 'boardgame-draw-mode #'boardgame-draw-toggle
+  "Toggle Drawing Mode on or off.
+Alias for `boardgame-draw-toggle' conforming to standard mode command naming.")
 
 ;; -----------------------------------------------------------------------------
 ;; Text Overwrite Mode (Submode of Drawing Mode)

@@ -91,7 +91,8 @@ Resolves relative to WORLD-DIR or `boardgame-current-world-directory'."
 
 ;;;###autoload
 (defun boardgame-open-hand (&optional world-dir)
-  "Open the active hand's Org file in a regular Emacs buffer."
+  "Open the active hand's Org file in a separate Emacs frame.
+Uses `find-file-other-frame' to preserve the dedicated 3-window game frame layout."
   (interactive)
   (let ((hand-file (boardgame-hand-get-file world-dir)))
     (unless (file-exists-p hand-file)
@@ -100,7 +101,7 @@ Resolves relative to WORLD-DIR or `boardgame-current-world-directory'."
         (insert "* Hand: Player Hand\n")
         (insert ":PROPERTIES:\n:HAND_OWNER: Player\n:END:\n\n")
         (insert "** Subtrees\n")))
-    (find-file-other-window hand-file)))
+    (find-file-other-frame hand-file)))
 
 ;; -----------------------------------------------------------------------------
 ;; Placing Headings on the Board

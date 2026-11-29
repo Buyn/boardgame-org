@@ -96,18 +96,18 @@ If you pass a non-existent directory path to =boardgame-world-initialize= or =bo
 These keys are active whenever a board buffer is focused in =boardgame-board-mode=. Standard Emacs cursor motion (=C-f=, =C-b=, =C-n=, =C-p=, arrow keys) and Evil normal-mode keys (=h=, =j=, =k=, =l=) work naturally without line wrapping.
 
 *** Function Keys (=F1= – =F10=)
-| Key     | Command                         | Description                                                                 |
-|---------+---------------------------------+-----------------------------------------------------------------------------|
-| =<f1>=  | =boardgame-describe-object=      | Display felt character and all objects stacked at the current cursor cell.  |
-| =<f2>=  | =boardgame-open-object=          | Open the standalone Org file of the top object under the cursor.            |
-| =<f3>=  | =boardgame-execute-object-block= | Execute the Org-Babel (=emacs-lisp=) source block of the object at point.   |
-| =<f4>=  | =boardgame-create-marker=        | Create a navigation marker (=^=) at point storing current board and coords. |
-| =<f5>=  | =boardgame-hand-take=            | Take the top object (or top item from a container/stack) into active hand.  |
-| =<f6>=  | =boardgame-open-hand=            | Open the active player hand Org file (=hand.org=) in another window.        |
-| =<f7>=  | =boardgame-stack-create-at-point=| Explicitly consolidate all objects at point into a single Stack (=stacks/=).|
-| =<f8>=  | =boardgame-draw-toggle=          | Toggle Drawing Mode on/off (temporarily hides objects to edit felt).        |
-| =<f9>=  | =boardgame-save-board=           | Save current in-memory board state back to its Org file.                    |
-| =<f10>= | =boardgame-execute-board-block=  | Execute an Org-Babel source block belonging to the current board Org file.  |
+| Key   | Command                         | Description                                                                          |
+|-------+---------------------------------+--------------------------------------------------------------------------------------|
+| =<f1>=  | =boardgame-describe-object=       | Display felt character and all objects stacked at the current cursor cell.           |
+| =<f2>=  | =boardgame-open-object=           | Open the standalone Org file of the top object under the cursor in a separate frame. |
+| =<f3>=  | =boardgame-execute-object-block=  | Execute the Org-Babel (=emacs-lisp=) source block of the object at point.              |
+| =<f4>=  | =boardgame-create-marker=         | Create a navigation marker (=^=) at point storing current board and coords.            |
+| =<f5>=  | =boardgame-hand-take=             | Take the top object (or top item from a container/stack) into active hand.           |
+| =<f6>=  | =boardgame-open-hand=             | Open the active player hand Org file (=hand.org=) in a separate frame.                 |
+| =<f7>=  | =boardgame-stack-create-at-point= | Explicitly consolidate all objects at point into a single Stack (=stacks/=).           |
+| =<f8>=  | =boardgame-draw-toggle=           | Toggle Drawing Mode on/off (temporarily hides objects to edit felt).                 |
+| =<f9>=  | =boardgame-save-board=            | Save current in-memory board state back to its Org file.                             |
+| =<f10>= | =boardgame-execute-board-block=   | Execute an Org-Babel source block belonging to the current board Org file.           |
 
 *** =C-c= Key Chords in Board Mode
 | Key Chord | Command                          | Description                                                             |
@@ -130,17 +130,17 @@ These keys are active whenever a board buffer is focused in =boardgame-board-mod
 
 When Drawing Mode is toggled on (=F8= or =C-c d=), objects are temporarily hidden so you can edit the underlying felt layer directly without affecting object placements or files.
 
-| Key     | Command                         | Description                                                           |
-|---------+---------------------------------+-----------------------------------------------------------------------|
-| =<f1>=  | =boardgame-draw-toggle=          | Exit/toggle Drawing Mode and restore object layer rendering.          |
-| =<f2>=  | =boardgame-draw-pipette=         | Sample felt glyph under cursor into active brush and recent history.  |
-| =<f3>=  | =boardgame-draw-set-glyph=       | Prompt for a character to use as the active drawing brush.            |
-| =<f4>=  | =boardgame-draw-set-foreground=  | Prompt for the active brush foreground color.                         |
-| =<f5>=  | =boardgame-draw-set-background=  | Prompt for the active brush background color.                         |
-| =<f6>=  | =boardgame-draw-recent-glyphs=   | Choose a glyph from the 10 most recently used drawing symbols.        |
-| =<f7>=  | =boardgame-draw-fill-region=     | Fill the active marked region rectangle with the current brush glyph. |
-| =<f8>=  | =boardgame-text-mode-toggle=     | Toggle Text Overwrite Mode (typing characters overwrites felt & moves right). |
-| =C-l=   | =boardgame-render-cell=          | Refresh rendering of the current cell.                                |
+| Key  | Command                       | Description                                                                   |
+|------+-------------------------------+-------------------------------------------------------------------------------|
+| =<f1>= | =boardgame-draw-toggle=         | Exit/toggle Drawing Mode and restore object layer rendering.                  |
+| =<f2>= | =boardgame-draw-pipette=        | Sample felt glyph under cursor into active brush and recent history.          |
+| =<f3>= | =boardgame-draw-set-glyph=      | Prompt for a character to use as the active drawing brush.                    |
+| =<f4>= | =boardgame-draw-set-foreground= | Prompt for the active brush foreground color.                                 |
+| =<f5>= | =boardgame-draw-set-background= | Prompt for the active brush background color.                                 |
+| =<f6>= | =boardgame-draw-recent-glyphs=  | Choose a glyph from the 10 most recently used drawing symbols.                |
+| =<f7>= | =boardgame-draw-fill-region=    | Fill the active marked region rectangle with the current brush glyph.         |
+| =<f8>= | =boardgame-text-mode-toggle=    | Toggle Text Overwrite Mode (typing characters overwrites felt & moves right). |
+| =C-l=  | =boardgame-render-cell=         | Refresh rendering of the current cell.                                        |
 
 -----
 
@@ -265,7 +265,7 @@ Global state variables inspected by commands:
 *** =boardgame-open-hand= =(&optional world-dir)=
 - *Parameters:*
   - =WORLD-DIR= (string or =nil=): Optional world directory (defaults to =boardgame-current-world-directory=).
-- *Behavior:* Opens the active hand Org file (=boardgame-active-hand-file=, default ="hand.org"=) in another window so you can inspect, edit, or place items from it.
+- *Behavior:* Opens the active hand Org file (=boardgame-active-hand-file=, default ="hand.org"=) in a separate frame (=find-file-other-frame=), keeping the dedicated 3-window game frame intact.
 - *Example:*
   #+begin_src emacs-lisp
   (boardgame-open-hand)
@@ -437,7 +437,8 @@ Unlike a stack, a Permanent Container (such as a deck of cards or a bag of token
 
 *** =boardgame-describe-object= =()= & =boardgame-open-object= =()=
 - =boardgame-describe-object= (=F1= or =C-c ?=): Prints the coordinates, underlying felt character, and the name, glyph, and type of every object stacked at the cursor cell.
-- =boardgame-open-object= (=F2= or =C-c o=): Opens the standalone Org file of the top object under the cursor in another window.
+- =boardgame-open-object= (=F2= or =C-c o=): Opens the standalone Org file of the top object under the cursor in a separate frame (=find-file-other-frame=), keeping the dedicated game frame layout intact.
+- =boardgame-open-container= =(&optional container-id-or-file)=: Opens the container Org document under cursor or specified container in a separate frame.
 
 -----
 

@@ -22,6 +22,10 @@ mv /home/buyn/Downloads/boardgame-implementation-plan.md /home/buyn/Dev/emacs/bo
 (find-file-other-frame "~/Dev/emacs/boardgame-org/README.md")
 ** src boardgame-org
 (find-file-other-frame "~/Dev/emacs/boardgame-org/boardgame-mode.el")
+(find-file-other-frame "~/Dev/emacs/boardgame-org/boardgame-commands.el")
+ [[file:boardgame-commands.el::273][boardgame-commands.el]]
+ [[file:boardgame-draw.el::100][boardgame-draw.el]]
+ [[file:boardgame-mode.el::24][boardgame-mode.el]]
 (find-file-other-frame "~/Dev/emacs/boardgame-org/boardgame-window.el")
 (find-file-other-frame "~/Dev/emacs/boardgame-org/boardgame.el")
 (find-file-other-frame "~/Dev/emacs/boardgame-org/boardgame-serialize.el")
@@ -64,65 +68,34 @@ mv /home/buyn/Downloads/boardgame-implementation-plan.md /home/buyn/Dev/emacs/bo
 ** 
 * Kanban
 ** DONE done
-*** DONE make a readme.org file
-with the description of the complete instructions of the user.
-with a list of default keys.
-with start-up instructions.
-and necessary functions with a parametric description and examples. For example, how to launch a package with an setingup on the world to open path.
-all that the user should know at the moment
+*** DONE Руки и орги открываются во фреме внутри борд гейма.
+а это должны быть отдельные фремы\окна то, что происходит при команде (find-file-other-frame "орг")
+тоесть использоват стандартный механизм открытия файлов в отдельном "фрейме"(окне в теминах оконого менеджера а не имакса).
 
-с описание полной инструкции пользователя.
-со списком установленых по умолчанию клавишь.
-с иструкцией к запуска.
-и нужных функций с описание мпараметрова.
-вообще всё что должен знать пользовательна данный момент
+  (find-file-other-frame "~/.gemini/antigravity-cli/brain/024b5e2e-a231-454c-8063-aaca3e7bcd90/open_in_other_frame_plan.md")
+Да примени этот план
 
-сделай перевод тексат на английский.
-*** DONE What is included in readme.org:
+agy --conversation=024b5e2e-a231-454c-8063-aaca3e7bcd90
 
-  I have created readme.org with the complete user documentation for the current         
-  implementation of boardgame.org.
-  
-  What is included in readme.org:
-  
-  1. Start-Up Instructions & World Setup:
-      • Quick start using (boardgame-open-test-world) to launch the 3-window frame with  
-      test-world/board.org.
-      • Launching boardgame-start with an explicit world path and opening a board via    
-      boardgame-open-board.
-      • Configuring boardgame-default-world-directory, window layout ratios, and active  
-      hand file in init.el.
-      • Initializing a brand-new world directory and creating/serializing a new board    
-      from scratch.
-  2. Default Keybindings Reference:
-      • Board Mode (boardgame-board-mode-map): Function keys (<f1> through <f10>) and C-c
-      key chords (C-c ?, C-c o, C-c e, C-c m, C-c t, C-c h, C-c k, C-c s, C-c d, C-c p,  
-      C-c r, C-c i, C-c g).
-      • Drawing Mode (boardgame-draw-mode-map): Function keys (<f1>–<f8>) and C-l for    
-      brush glyph/color selection, pipette sampling, recent glyphs, region filling, and  
-      Text Overwrite Mode.
-  3. Customization & Global State Variables:
-      • Table of all defcustom options (boardgame-default-world-directory, boardgame-    
-      board-width-ratio, boardgame-log-height-ratio, boardgame-status-area-enabled,      
-      boardgame-active-hand-file, etc.) and global tracking variables.
-  4. Parametric Function Reference & Examples:
-      • World, Frame & Board Management: boardgame-start, boardgame-open-test-world,     
-      boardgame-open-board, boardgame-save-board, boardgame-board-goto-coord, boardgame- 
-      world-switch.
-      • Cross-Board Navigation & Markers: boardgame-navigate-to-board-coord (boardgame-  
-      board-navigate), boardgame-create-marker.
-      • Hands & Universal Org Transfers: boardgame-open-hand, boardgame-place-on-board,  
-      boardgame-hand-take.
-      • Consolidated Stacks: boardgame-stack-create-at-point, boardgame-stack-consolidate,
-      boardgame-stack-expand.
-      • Permanent Containers: boardgame-container-create, boardgame-container-add-object,
-      boardgame-container-draw-top / draw-bottom / draw-random, boardgame-container-draw-
-      to-board, boardgame-container-shuffle, boardgame-container-layout-contents.        
-      • Object Inspection & Org-Babel Execution: boardgame-execute-object-block,         
-      boardgame-execute-board-block, boardgame-describe-object, boardgame-open-object.   
-      • Drawing Mode, In-Memory Data API & Shared World Logging: boardgame-object-create,
-      boardgame-board-add-object, boardgame-log-append, and ERT test execution           
-      instructions. 
+*** DONE помоги понять кодную базу
+**** DONE где прописано кнопки для упрвлени
+этим специлизированым модом, созданым в этом пакете.
+особенно ф2 кнопка(если она описана)
+
+1. Кнопки основного режима доски (`boardgame-board-mode`):
+   - Файл: [[file:boardgame-commands.el::273][boardgame-commands.el]] в карте ~boardgame-commands-map~ (устанавливается родителем для ~boardgame-board-mode-map~ через хук ~boardgame-board-mode-hook~ на строке 306).
+   - *Кнопка <f2>*: на строке 277 привязана к =(define-key map (kbd "<f2>") #'boardgame-open-object)= — открывает Org-документ объекта/контейнера/маркера под курсором в отдельном фрейме. Альтернатива: =C-c o=.
+2. Кнопки режима рисования (`boardgame-draw-mode`):
+   - Файл: [[file:boardgame-draw.el::100][boardgame-draw.el]] в карте ~boardgame-draw-mode-map~.
+   - *Кнопка <f2> в режиме рисования*: на строке 104 привязана к =(define-key map (kbd "<f2>") #'boardgame-draw-pipette)= — инструмент «пипетка» (взять символ и цвета из клетки под курсором).
+   - Дополнительные аккорды =C-c= для рисования на доске настраиваются в функции ~boardgame-draw--setup-board-mode~ ([[file:boardgame-draw.el::569][boardgame-draw.el]]).
+3. Определение базовой мажорной моды:
+   - Файл: [[file:boardgame-mode.el::24][boardgame-mode.el]] объявляет саму мажорную моду ~boardgame-board-mode~ и пустую исходную карту ~boardgame-board-mode-map~.
+4. Документация пользователя:
+   - Полный справочник всех кнопок со сводными таблицами находится в [[file:readme.org::48][readme.org]] (раздел "Default Keybindings Reference"). 
+*** DONE я вижу что игра ссылается boardgame-draw-mode
+функцию а где она находится?
+она вообще есть?
 
 ** urgent 
 ** TODO in progress
@@ -197,17 +170,13 @@ F boardgame-test-stack-consolidation-and-glyph
 #+end_src
 
 ** todo
-*** Руки и орги открываются во фреме внутри борд гейма.
-а это должны быть отдельные фремы\окна то, что происходит при команде (find-file-other-frame "орг")
-тоесть использоват стандартный механизм открытия файлов в отдельном "фрейме"(окне в теминах оконого менеджера а не имакса).
-
-  (find-file-other-frame "~/.gemini/antigravity-cli/brain/024b5e2e-a231-454c-8063-aaca3e7bcd90/open_in_other_frame_plan.md")
-Да примени этот план
-*** помоги понять кодную базу
-**** где прописано кнопки для упрвлени
-этим специлизированым модом, созданым в этом пакете.
-**** 
-
+*** не уверен что всё рабоатает как ожидалось
+**** Режим рисования не работает
+он вроде показывает что он включился но кнопки его не становятся активными
+и обекты не прячутся как это было прописано.
+и былобы логичночно что кнопка активации режима рисования это тажа кнопка что этого отключает.
+*** сделать сорс блок запуска.
+**** кнопки управления через ивил
 *** Stage 8
 **** 
 @boardgame-org.md @boardgame-org-interface.md @boardgame-implementation-plan.md
@@ -238,7 +207,9 @@ aider --architect --model gemini/gemini-2.5-pro boardgame-org-interface.md board
 ** backlog
 * RUN
 ** antigravity
+
 cd ~/Dev/emacs/boardgame-org
+agy --conversation=024b5e2e-a231-454c-8063-aaca3e7bcd90
 
 Resume with -c (or command below):
 agy --conversation=1ad1fefa-813f-4a5c-95d7-728ff6a09cb0

@@ -203,7 +203,8 @@ If BLOCK-NAME is provided, executes that named block."
 
 ;;;###autoload
 (defun boardgame-open-object ()
-  "Open the Org document associated with the object under cursor."
+  "Open the Org document associated with the object under cursor in a separate frame.
+Uses `find-file-other-frame' to preserve the dedicated 3-window game frame layout."
   (interactive)
   (let* ((board-buf (boardgame-world-resolve-board nil)))
     (unless (and board-buf (buffer-live-p board-buf))
@@ -222,7 +223,48 @@ If BLOCK-NAME is provided, executes that named block."
                (full-file (and rel-file (boardgame-commands--resolve-file rel-file world-dir))))
           (unless (and full-file (file-exists-p full-file))
             (error "Object file '%s' does not exist" (or full-file rel-file)))
-          (find-file-other-window full-file))))))
+          (find-file-other-frame full-file))))))
+
+;;;###autoload
+(defun boardgame-open-container (&optional container-id-or-file)
+  "Open a container Org document in a separate frame.
+If CONTAINER-ID-OR-FILE is given, opens that container.
+Otherwise, if the object under cursor is a container, opens it.
+Otherwise prompts for a container file in the active world's containers directory."
+  (interactive)
+  (let* ((world-dir (or boardgame-current-world-directory default-directory))
+         (target-file
+          (cond
+           ((and container-id-or-file (> (length container-id-or-file) 0))
+            (if (file-name-absolute-p container-id-or-file)
+                container-id-or-file
+              (if (string-prefix-p "containers/" container-id-or-file)
+                  (expand-file-name container-id-or-file world-dir)
+                (expand-file-name (format "containers/%s.org"
+                                          (file-name-sans-extension container-id-or-file))
+                                  world-dir))))
+           (t
+            (let* ((board-buf (boardgame-world-resolve-board nil))
+                   (top (when (and board-buf (buffer-live-p board-buf))
+                          (with-current-buffer board-buf
+                            (when (bound-and-true-p boardgame-board--data)
+                              (let ((coord (boardgame-board-current-coord)))
+                                (when coord
+                                  (car (boardgame-board-get-objects boardgame-board--data
+                                                                    (car coord) (cdr coord))))))))))
+              (if (and top (string-equal (boardgame-object-type top) "container")
+                       (boardgame-object-file top))
+                  (boardgame-commands--resolve-file (boardgame-object-file top) world-dir)
+                (let* ((c-dir (expand-file-name "containers" world-dir))
+                       (files (when (file-directory-p c-dir)
+                                (directory-files c-dir nil "\\.org$"))))
+                  (if files
+                      (let ((chosen (completing-read "Open container: " files nil t)))
+                        (expand-file-name chosen c-dir))
+                    (error "No containers found in %s" c-dir)))))))))
+    (unless (and target-file (file-exists-p target-file))
+      (error "Container file '%s' does not exist" target-file))
+    (find-file-other-frame target-file)))
 
 ;; -----------------------------------------------------------------------------
 ;; Keybinding Maps & Setup

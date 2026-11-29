@@ -73,6 +73,16 @@ Returns a plist (:board-width BW :side-width SW
 ;; Dedicated Frame Management
 ;; -----------------------------------------------------------------------------
 
+;; In batch/headless mode, ensure default-frame-alist contains a valid tty-type
+;; so that `find-file-other-frame' and `make-frame' do not fail with "Unknown terminal type".
+(when (and noninteractive (not (display-graphic-p)))
+  (let ((term (let ((t-val (getenv "TERM")))
+                (if (or (null t-val) (string-equal t-val "") (string-equal t-val "dumb"))
+                    "vt100"
+                  t-val))))
+    (unless (assq 'tty-type default-frame-alist)
+      (push (cons 'tty-type term) default-frame-alist))))
+
 (defun boardgame-window--make-frame-parameters (&optional name)
   "Construct frame parameter alist for a dedicated boardgame frame.
 Optional NAME overrides default frame title."

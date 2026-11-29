@@ -124,6 +124,7 @@
 (declare-function boardgame-execute-board-block "boardgame-commands")
 (declare-function boardgame-describe-object "boardgame-commands")
 (declare-function boardgame-open-object "boardgame-commands")
+(declare-function boardgame-open-container "boardgame-commands")
 
 ;; -----------------------------------------------------------------------------
 ;; Architectural Invariant Tests
@@ -923,6 +924,21 @@
       (when (buffer-live-p board-buf) (kill-buffer board-buf))
       (when (buffer-live-p buf) (kill-buffer buf)))))
 
+(ert-deftest boardgame-test-draw-mode-command-and-keymap ()
+  "Test that `boardgame-draw-mode' exists and activates `boardgame-draw-mode-map'."
+  (let* ((board (boardgame-board-create-empty "Draw Mode Test" 10 10 ?\.))
+         (board-buf (boardgame-board-setup-buffer board)))
+    (unwind-protect
+        (with-current-buffer board-buf
+          (should (fboundp 'boardgame-draw-mode))
+          (should-not boardgame-draw--mode)
+          (boardgame-draw-mode)
+          (should boardgame-draw--mode)
+          (should (eq (lookup-key boardgame-draw-mode-map (kbd "<f2>")) #'boardgame-draw-pipette))
+          (boardgame-draw-mode)
+          (should-not boardgame-draw--mode))
+      (when (buffer-live-p board-buf) (kill-buffer board-buf)))))
+
 ;; -----------------------------------------------------------------------------
 ;; Stage 6 Tests: Hands, Stacks, and Permanent Containers
 ;; -----------------------------------------------------------------------------
@@ -1181,6 +1197,94 @@
             ;; Should not throw error
             (boardgame-describe-object)))
       (when (buffer-live-p board-buf) (kill-buffer board-buf))
+      (when (file-exists-p tmp-dir) (delete-directory tmp-dir t)))))
+
+(ert-deftest boardgame-test-open-hand-in-other-frame ()
+  "Test that `boardgame-open-hand' opens the hand Org file in another frame.
+Verifies that the dedicated game frame layout is preserved."
+  (let* ((tmp-dir (make-temp-file "boardgame-test-open-hand-" t))
+         (hand-file (expand-file-name "hand.org" tmp-dir))
+         (board (boardgame-board-create-empty "Hand Frame Test" 20 20 ?\.))
+         (board-buf (boardgame-board-setup-buffer board))
+         (log-buf (boardgame-log-get-buffer tmp-dir))
+         (status-buf (boardgame-status-get-buffer))
+         (game-frame (boardgame-window-create-frame "Game Frame"))
+         (boardgame-current-world-directory tmp-dir)
+         (boardgame-active-hand-file hand-file)
+         (opened-buf nil))
+    (unwind-protect
+        (progn
+          (boardgame-window-setup-windows game-frame board-buf log-buf status-buf)
+          (boardgame-world-set-active-board board-buf game-frame)
+          (select-frame-set-input-focus game-frame)
+          ;; Open hand
+          (setq opened-buf (boardgame-open-hand tmp-dir))
+          (should (bufferp opened-buf))
+          (should (buffer-live-p opened-buf))
+          (should (string-equal (buffer-file-name opened-buf) (file-truename hand-file)))
+          ;; Verify opened window is in another frame, not modifying game-frame's 3 windows
+          (let ((win (get-buffer-window opened-buf t)))
+            (should win)
+            (should-not (eq (window-frame win) game-frame)))
+          (should (= (length (window-list game-frame 'no-minibuf)) 3)))
+      (when (and opened-buf (buffer-live-p opened-buf))
+        (let ((w (get-buffer-window opened-buf t)))
+          (when (and w (not (eq (window-frame w) game-frame)))
+            (delete-frame (window-frame w))))
+        (kill-buffer opened-buf))
+      (when (frame-live-p game-frame) (delete-frame game-frame))
+      (when (buffer-live-p board-buf) (kill-buffer board-buf))
+      (when (buffer-live-p log-buf) (kill-buffer log-buf))
+      (when (buffer-live-p status-buf) (kill-buffer status-buf))
+      (when (file-exists-p tmp-dir) (delete-directory tmp-dir t)))))
+
+(ert-deftest boardgame-test-open-object-in-other-frame ()
+  "Test that `boardgame-open-object' opens object Org document in another frame.
+Verifies that the dedicated game frame layout is preserved."
+  (let* ((tmp-dir (make-temp-file "boardgame-test-open-obj-" t))
+         (obj-dir (expand-file-name "objects" tmp-dir))
+         (obj-file (expand-file-name "gem.org" obj-dir))
+         (board (boardgame-board-create-empty "Obj Frame Test" 20 20 ?\.))
+         (board-buf (boardgame-board-setup-buffer board))
+         (log-buf (boardgame-log-get-buffer tmp-dir))
+         (status-buf (boardgame-status-get-buffer))
+         (game-frame (boardgame-window-create-frame "Game Frame"))
+         (boardgame-current-world-directory tmp-dir)
+         (opened-buf nil))
+    (unwind-protect
+        (progn
+          (make-directory obj-dir t)
+          (with-temp-file obj-file
+            (insert "* Magic Gem\n:PROPERTIES:\n:GLYPH: *\n:OBJECT_TYPE: token\n:END:\nA glowing gem.\n"))
+          (let ((obj (boardgame-object-create :name "Magic Gem"
+                                              :x 5 :y 5
+                                              :glyph "*"
+                                              :file "objects/gem.org"
+                                              :type "token")))
+            (boardgame-board-add-object board obj))
+          (boardgame-window-setup-windows game-frame board-buf log-buf status-buf)
+          (boardgame-world-set-active-board board-buf game-frame)
+          (select-frame-set-input-focus game-frame)
+          (with-current-buffer board-buf
+            (boardgame-board-goto-coord 5 5 board-buf)
+            (setq opened-buf (boardgame-open-object)))
+          (should (bufferp opened-buf))
+          (should (buffer-live-p opened-buf))
+          (should (string-equal (buffer-file-name opened-buf) (file-truename obj-file)))
+          ;; Verify opened window is in another frame, not modifying game-frame's 3 windows
+          (let ((win (get-buffer-window opened-buf t)))
+            (should win)
+            (should-not (eq (window-frame win) game-frame)))
+          (should (= (length (window-list game-frame 'no-minibuf)) 3)))
+      (when (and opened-buf (buffer-live-p opened-buf))
+        (let ((w (get-buffer-window opened-buf t)))
+          (when (and w (not (eq (window-frame w) game-frame)))
+            (delete-frame (window-frame w))))
+        (kill-buffer opened-buf))
+      (when (frame-live-p game-frame) (delete-frame game-frame))
+      (when (buffer-live-p board-buf) (kill-buffer board-buf))
+      (when (buffer-live-p log-buf) (kill-buffer log-buf))
+      (when (buffer-live-p status-buf) (kill-buffer status-buf))
       (when (file-exists-p tmp-dir) (delete-directory tmp-dir t)))))
 
 ;;; test-boardgame-org.el ends here
