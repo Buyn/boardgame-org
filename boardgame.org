@@ -84,6 +84,9 @@ mv /home/buyn/Downloads/boardgame-implementation-plan.md /home/buyn/Dev/emacs/bo
 **** по й выходит в прошолое и
 отключает режим рисования
 ** urgent 
+*** TODO ошибка установки символов в режими ресования.
+вместо замены сиболы под курсором. Там какойто произвол, символ удалется крсор смешае в лево, вообщем что очень сложное.
+нужно просто заменять символ под кусором, по команде вставить символ. Это гарантирует что размер поля не изменится после такой операции.
 ** TODO in progress
 *** TODO подскажи
 есть ли функция поместить первый обект из руки на стол?
@@ -159,6 +162,8 @@ F boardgame-test-stack-consolidation-and-glyph
 #+end_src
 
 ** todo
+*** нужна ундо команда для режима рисования
+можно ли использовать стандартные функции ундо?
 *** единая функция запуска
 сейчас для открытия борда нужно сделать две команыд
 например
@@ -220,14 +225,20 @@ agy --conversation=1ad1fefa-813f-4a5c-95d7-728ff6a09cb0
 *** src block
 #+begin_src elisp
 (load "~/Dev/emacs/boardgame-org/boardgame.el")
-(evil-define-key 'insert boardgame-draw-mode-map (kbd "SPC") #'boardgame-draw-menu) 
-(evil-define-key 'normal boardgame-draw-mode-map (kbd "SPC") #'boardgame-draw-point-paint) 
+(evil-define-key 'insert boardgame-board-mode-map (kbd "<SPC>") #'boardgame-draw-menu/body) 
+(evil-define-key 'normal boardgame-board-mode-map (kbd "<SPC>") #'boardgame-mode-menu/body) 
+(evil-define-key 'insert boardgame-draw-mode-map (kbd "<SPC>") #'boardgame-draw-menu/body) 
+(evil-define-key 'normal boardgame-draw-mode-map (kbd "<SPC>") #'boardgame-draw-menu/body) 
+;; (evil-define-key 'insert boardgame-board-mode-map (kbd "C-<SPC>") #'boardgame-draw-menu/body) 
+;; (evil-define-key 'normal boardgame-board-mode-map (kbd "C-<SPC>") #'boardgame-mode-menu/body) 
+;; (evil-define-key 'insert boardgame-board-mode-map (kbd "f8 <SPC>") #'boardgame-draw-menu/body) 
+;; (evil-define-key 'normal boardgame-board-mode-map (kbd "f8 <SPC>") #'boardgame-mode-menu/body) 
 ;; (evil-define-key 'normal boardgame-draw-mode-map (kbd "d q") #'boardgame-draw-toggle) 
 ;; (evil-define-key 'normal boardgame-draw-mode-map (kbd "d f") #'boardgame-draw-follow-toggle) 
 ;; (evil-define-key 'insert boardgame-draw-mode-map (kbd "d q") #'boardgame-draw-toggle) 
 ;; (evil-define-key 'insert boardgame-draw-mode-map (kbd "d f") #'boardgame-draw-follow-toggle) 
 ;; (evil-define-key 'insert boardgame-draw-mode-map (kbd "f1 f1") #'boardgame-draw-follow-toggle) 
-(evil-define-key 'normal org-mode-map (kbd "f8 SPC") #'boardgame-org-menu\body) 
+(evil-define-key 'normal org-mode-map (kbd "f8 <SPC>") #'boardgame-org-menu/body) 
 
 
 (defhydra boardgame-draw-menu (:color red)
