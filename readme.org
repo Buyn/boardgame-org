@@ -128,19 +128,24 @@ These keys are active whenever a board buffer is focused in =boardgame-board-mod
 
 ** 2. Drawing Mode Keymap (=boardgame-draw-mode-map=)
 
-When Drawing Mode is toggled on (=F8= or =C-c d=), objects are temporarily hidden so you can edit the underlying felt layer directly without affecting object placements or files.
+When Drawing Mode is toggled on (=F8=, =<f1>=, or =C-c d=), objects are temporarily hidden so you can edit the underlying felt layer directly without affecting object placements or files.
 
-| Key  | Command                       | Description                                                                   |
-|------+-------------------------------+-------------------------------------------------------------------------------|
-| =<f1>= | =boardgame-draw-toggle=         | Exit/toggle Drawing Mode and restore object layer rendering.                  |
-| =<f2>= | =boardgame-draw-pipette=        | Sample felt glyph under cursor into active brush and recent history.          |
-| =<f3>= | =boardgame-draw-set-glyph=      | Prompt for a character to use as the active drawing brush.                    |
-| =<f4>= | =boardgame-draw-set-foreground= | Prompt for the active brush foreground color.                                 |
-| =<f5>= | =boardgame-draw-set-background= | Prompt for the active brush background color.                                 |
-| =<f6>= | =boardgame-draw-recent-glyphs=  | Choose a glyph from the 10 most recently used drawing symbols.                |
-| =<f7>= | =boardgame-draw-fill-region=    | Fill the active marked region rectangle with the current brush glyph.         |
-| =<f8>= | =boardgame-text-mode-toggle=    | Toggle Text Overwrite Mode (typing characters overwrites felt & moves right). |
-| =C-l=  | =boardgame-render-cell=         | Refresh rendering of the current cell.                                        |
+| Key     | Command                       | Description                                                                   |
+|---------+-------------------------------+-------------------------------------------------------------------------------|
+| =<f8>=  | =boardgame-draw-toggle=       | Toggle / Exit Drawing Mode (same key as entry) and restore object rendering. |
+| =<f1>=  | =boardgame-draw-toggle=       | Alternative exit/toggle for Drawing Mode.                                     |
+| =q=     | =boardgame-draw-toggle=       | Quick exit from Drawing Mode.                                                 |
+| =SPC=   | =boardgame-draw-point-paint=  | Paint felt at cursor with the currently selected brush glyph and colors.      |
+| =RET=   | =boardgame-draw-point-paint=  | Paint felt at cursor with the currently selected brush glyph and colors.      |
+| =f=     | =boardgame-draw-follow-toggle=| Toggle Continuous Drawing (Pen DOWN / UP). When DOWN, cursor movement paints. |
+| =<f2>=  | =boardgame-draw-pipette=      | Sample felt glyph under cursor into active brush and recent history.          |
+| =<f3>=  | =boardgame-draw-set-glyph=    | Prompt for a character to use as the active drawing brush.                    |
+| =<f4>=  | =boardgame-draw-set-foreground= | Prompt for the active brush foreground color.                               |
+| =<f5>=  | =boardgame-draw-set-background= | Prompt for the active brush background color.                               |
+| =<f6>=  | =boardgame-draw-recent-glyphs= | Choose a glyph from the 10 most recently used drawing symbols.                |
+| =<f7>=  | =boardgame-draw-fill-region=  | Fill the active marked region rectangle with the current brush glyph.         |
+| =<f9>=  | =boardgame-text-mode-toggle=  | Toggle Text Overwrite Mode (typing characters overwrites felt & moves right). |
+| =C-l=   | =boardgame-render-cell=       | Refresh rendering of the current cell.                                        |
 
 -----
 
@@ -444,14 +449,16 @@ Unlike a stack, a Permanent Container (such as a deck of cards or a bag of token
 
 ** 7. Drawing Mode & Text Overwrite Mode (=boardgame-draw.el=)
 
-- =boardgame-draw-toggle= (=F8= / =C-c d=): Toggles Drawing Mode on/off.
-- =boardgame-text-mode-toggle= (=F8= inside Drawing Mode): Toggles Text Overwrite Mode where typing printable ASCII characters overwrites the felt cell under the cursor and advances point one column right without inserting line breaks or shifting cells.
-- =boardgame-draw-set-glyph= =(&optional glyph)=: Sets the active brush character (prompts if =GLYPH= is omitted) and pushes it to recent glyph history.
-- =boardgame-draw-set-foreground= =(&optional fg)= / =boardgame-draw-set-background= =(&optional bg)=: Sets brush foreground/background color strings.
-- =boardgame-draw-pipette= =()=: Samples the felt character at the cursor into the active brush.
-- =boardgame-draw-paint-cell= =(x y &optional glyph fg bg)=: Paints a single felt cell at =(X, Y)= (leaves cells containing objects untouched).
+- =boardgame-draw-toggle= (=F8= / =<f1>= / =C-c d= / =q=): Toggles Drawing Mode on/off. When active, objects are hidden to expose the felt layer for direct editing. Exiting restores objects over the modified felt.
+- =boardgame-draw-point-paint= (=SPC= / =RET= / =C-c p= inside Drawing Mode): Paints the felt cell under the cursor with the currently selected brush glyph and colors.
+- =boardgame-draw-follow-toggle= (=f= inside Drawing Mode): Toggles Continuous Drawing (Pen DOWN / UP). When DOWN, moving the cursor automatically paints traversed cells with the brush glyph.
+- =boardgame-text-mode-toggle= (=<f9>= inside Drawing Mode): Toggles Text Overwrite Mode where typing printable ASCII characters overwrites the felt cell under the cursor and advances point one column right without inserting line breaks or shifting cells.
+- =boardgame-draw-set-glyph= =(&optional glyph)= (=<f3>= / =C-c g=): Sets the active brush character (prompts if =GLYPH= is omitted) and pushes it to recent glyph history.
+- =boardgame-draw-set-foreground= =(&optional fg)= (=<f4>=) / =boardgame-draw-set-background= =(&optional bg)= (=<f5>=): Sets brush foreground/background color strings.
+- =boardgame-draw-pipette= =()= (=<f2>= / =C-c i=): Samples the felt character at the cursor into the active brush.
+- =boardgame-draw-paint-cell= =(x y &optional glyph fg bg)=: Paints a single felt cell at =(X, Y)= (alters felt without modifying object files).
 - =boardgame-draw-stroke-move= =(from-x from-y to-x to-y)=: Draws a continuous Bresenham line between two coordinates on the felt layer.
-- =boardgame-draw-fill-region= =(&optional glyph fg bg)=: Fills the active Emacs region rectangle with the current brush character.
+- =boardgame-draw-fill-region= =(&optional glyph fg bg)= (=<f7>= / =C-c r=): Fills the active Emacs region rectangle with the current brush character.
 
 -----
 

@@ -23,6 +23,8 @@ mv /home/buyn/Downloads/boardgame-implementation-plan.md /home/buyn/Dev/emacs/bo
 ** src boardgame-org
 (find-file-other-frame "~/Dev/emacs/boardgame-org/boardgame-mode.el")
 (find-file-other-frame "~/Dev/emacs/boardgame-org/boardgame-commands.el")
+(find-file-other-frame "~/Dev/emacs/boardgame-org/boardgame-draw.el")
+
  [[file:boardgame-commands.el::273][boardgame-commands.el]]
  [[file:boardgame-draw.el::100][boardgame-draw.el]]
  [[file:boardgame-mode.el::24][boardgame-mode.el]]
@@ -68,37 +70,24 @@ mv /home/buyn/Downloads/boardgame-implementation-plan.md /home/buyn/Dev/emacs/bo
 ** 
 * Kanban
 ** DONE done
-*** DONE Руки и орги открываются во фреме внутри борд гейма.
-а это должны быть отдельные фремы\окна то, что происходит при команде (find-file-other-frame "орг")
-тоесть использоват стандартный механизм открытия файлов в отдельном "фрейме"(окне в теминах оконого менеджера а не имакса).
-
-  (find-file-other-frame "~/.gemini/antigravity-cli/brain/024b5e2e-a231-454c-8063-aaca3e7bcd90/open_in_other_frame_plan.md")
-Да примени этот план
-
-agy --conversation=024b5e2e-a231-454c-8063-aaca3e7bcd90
-
-*** DONE помоги понять кодную базу
-**** DONE где прописано кнопки для упрвлени
-этим специлизированым модом, созданым в этом пакете.
-особенно ф2 кнопка(если она описана)
-
-1. Кнопки основного режима доски (`boardgame-board-mode`):
-   - Файл: [[file:boardgame-commands.el::273][boardgame-commands.el]] в карте ~boardgame-commands-map~ (устанавливается родителем для ~boardgame-board-mode-map~ через хук ~boardgame-board-mode-hook~ на строке 306).
-   - *Кнопка <f2>*: на строке 277 привязана к =(define-key map (kbd "<f2>") #'boardgame-open-object)= — открывает Org-документ объекта/контейнера/маркера под курсором в отдельном фрейме. Альтернатива: =C-c o=.
-2. Кнопки режима рисования (`boardgame-draw-mode`):
-   - Файл: [[file:boardgame-draw.el::100][boardgame-draw.el]] в карте ~boardgame-draw-mode-map~.
-   - *Кнопка <f2> в режиме рисования*: на строке 104 привязана к =(define-key map (kbd "<f2>") #'boardgame-draw-pipette)= — инструмент «пипетка» (взять символ и цвета из клетки под курсором).
-   - Дополнительные аккорды =C-c= для рисования на доске настраиваются в функции ~boardgame-draw--setup-board-mode~ ([[file:boardgame-draw.el::569][boardgame-draw.el]]).
-3. Определение базовой мажорной моды:
-   - Файл: [[file:boardgame-mode.el::24][boardgame-mode.el]] объявляет саму мажорную моду ~boardgame-board-mode~ и пустую исходную карту ~boardgame-board-mode-map~.
-4. Документация пользователя:
-   - Полный справочник всех кнопок со сводными таблицами находится в [[file:readme.org::48][readme.org]] (раздел "Default Keybindings Reference"). 
-*** DONE я вижу что игра ссылается boardgame-draw-mode
-функцию а где она находится?
-она вообще есть?
-
+*** CANCELED Я вижу функции забрать в руку
+но не вижу функции выложить из руку. Ну или точнее из любово орга как это описано в спецификации.
+ну или точнее несовсем понимаю реализованую механику и как она согласуется с описаной в спецификации.
+*** DONE меню управления
+**** привизать в к спейс
+**** сделать не убераимым
+**** не мешает использование клавиши перемешения
+*** DONE меню дровинга
+**** открывается из общего меню
+**** не мешает использование клавиши перемешения
+**** залочего полностью
+**** по й выходит в прошолое и
+отключает режим рисования
 ** urgent 
 ** TODO in progress
+*** TODO подскажи
+есть ли функция поместить первый обект из руки на стол?
+если нет, то такая функция нужна (boardgame-hand-put), поскольку позволяет быстро поднять обект (в руку соотвествуешей функцией) и поместить обекст на стол из руки(это функцией) в новое место, предварительно переместив курсор. естественным путём поднять-переместится-опустить.
 ** dezine
 *** ert
 #+begin_src emacs-lisp 
@@ -170,22 +159,31 @@ F boardgame-test-stack-consolidation-and-glyph
 #+end_src
 
 ** todo
-*** не уверен что всё рабоатает как ожидалось
-**** Режим рисования не работает
-он вроде показывает что он включился но кнопки его не становятся активными
-и обекты не прячутся как это было прописано.
-и былобы логичночно что кнопка активации режима рисования это тажа кнопка что этого отключает.
-может я непонимаю как это работе - но комнада дров глиф вроде запрашивая глиф не помешает его на стол. Или я не так понимаю как это должно работать?
-ну тоесть как мне кажется это описанно в спеках. При режиме рисования выбраный глиф при нажатии на заданную кнопку (например пробел) рисуется на сукно. а если режим следования то просто перемешение уже само помешает символ вслед за курсором. Или происходит заполнение выбраной области заданым глифом.
-толи это не работает толи я не встретил детального описание как это работает.
-*** сделать сорс блок запуска.
-**** кнопки управления через ивил
+*** единая функция запуска
+сейчас для открытия борда нужно сделать две команыд
+например
+(boardgame-start "/home/buyn/Dev/emacs/boardgame-world/ferst-world")
+(boardgame-open-board "/home/buyn/Dev/emacs/boardgame-world/ferst-world/board.org")
+нужна функция упрашаюшая открытие борда, даже если при этом нужна смена мира.
+тоесть указывает только борд.
+например
+(boardgame-start-board "/home/buyn/Dev/emacs/boardgame-world/ferst-world/board.org")
+и програма предпологает что борд лежит в корнивеке мир. 
+и сразу формирует открытие мира и за тем указаного борда.
+
 *** Stage 8
 **** 
 @boardgame-org.md @boardgame-org-interface.md @boardgame-implementation-plan.md
 implement the stage
 ### Stage 8: Version Control (Git), Error Recovery, and End-to-End Integration
 described in the file @boardgame-implementation-plan.md
+*** конвертер из ззт
+тоесть взять любой фаил ззт боард
+и сделать из него подложку
+и набор оргово остальных обектов
+тоесть энтити показывают внитрений скрипт в сорс блоке
+скролы показывают в орге свой текст 
+и базово эти обекты-орги отображаются на столе на сукном
 *** aider
 aider --architect --model gemini/gemini-2.5-pro boardgame-org-interface.md boardgame-org.md
 *** описать систему именования создаваемых оргов
@@ -222,8 +220,68 @@ agy --conversation=1ad1fefa-813f-4a5c-95d7-728ff6a09cb0
 *** src block
 #+begin_src elisp
 (load "~/Dev/emacs/boardgame-org/boardgame.el")
+(evil-define-key 'insert boardgame-draw-mode-map (kbd "SPC") #'boardgame-draw-menu) 
+(evil-define-key 'normal boardgame-draw-mode-map (kbd "SPC") #'boardgame-draw-point-paint) 
+;; (evil-define-key 'normal boardgame-draw-mode-map (kbd "d q") #'boardgame-draw-toggle) 
+;; (evil-define-key 'normal boardgame-draw-mode-map (kbd "d f") #'boardgame-draw-follow-toggle) 
+;; (evil-define-key 'insert boardgame-draw-mode-map (kbd "d q") #'boardgame-draw-toggle) 
+;; (evil-define-key 'insert boardgame-draw-mode-map (kbd "d f") #'boardgame-draw-follow-toggle) 
+;; (evil-define-key 'insert boardgame-draw-mode-map (kbd "f1 f1") #'boardgame-draw-follow-toggle) 
+(evil-define-key 'normal org-mode-map (kbd "f8 SPC") #'boardgame-org-menu\body) 
+
+
+(defhydra boardgame-draw-menu (:color red)
+    ("SPC" boardgame-draw-point-paint "point-paint")
+    ("d" boardgame-draw-toggle "togle")
+    ("f" boardgame-draw-follow-toggle "follow")
+    ("s" boardgame-draw-set-glyph "simbol")
+    ("c" boardgame-draw-set-foreground "foreground")
+    ("C" boardgame-draw-set-background "background")
+    ("t" boardgame-text-mode-toggle "text")
+    ;; (define-key map (kbd "<f6>") #'boardgame-draw-recent-glyphs)
+    ;; (define-key map (kbd "C-l") #'boardgame-render-cell)
+    ("p" boardgame-draw-pipette "pipette")
+    ("r" boardgame-draw-fill-region "fill-region")
+    ("q" nil)
+  )
+
+
+(defhydra boardgame-org-menu (:color blue)
+    ;; ("SPC" boardgame-open-hand "point-paint")
+    ("s" boardgame-place-on-board "send2bord")
+    ("c" boardgame-copy-to-board "copy2board")
+    ("h" boardgame-send-to-hand "send2hand")
+    ("y" boardgame-copy-to-hand "yank2hand")
+    ("q" nil)
+  )
+
+(defhydra boardgame-mode-menu (:color red)
+    ;; ("SPC" boardgame-open-hand "point-paint")
+    ("d" boardgame-draw-menu/body "draw" :color blue)
+    ("F1" boardgame-describe-object "describe")
+    ("D" boardgame-describe-object "describe")
+    ("?" boardgame-describe-object "describe")
+    ("o" boardgame-open-object "open" :color blue)
+    ("e" boardgame-execute-object-block "execute")
+    ("E" boardgame-execute-board-block "execute-block")
+    ("s" boardgame-create-marker "set-marker")
+    ("p" boardgame-hand-take "pickup")
+    ("P" boardgame-hand-put "Put")
+    ;; roll shafle обект
+    ;; потенуть снизу последний пункт в обекте
+    ("S" boardgame-place-on-board "send2bord")
+    ("H" boardgame-open-hand "open-hand")
+    ("c" boardgame-stack-create-at-point "create-stack")
+    ("G" boardgame-navigate-to-board-coord "goto")
+    ("r" boardgame-board-refresh "refresh")
+    ("F2" boardgame-save-board "boardgame-save-board")
+    ("q" nil)
+  )
+
+
 (boardgame-start "/home/buyn/Dev/emacs/boardgame-world/ferst-world")
 (boardgame-open-board "/home/buyn/Dev/emacs/boardgame-world/ferst-world/board.org")
+
 #+end_src
 ;; 1. Initialize and activate the world directory in a dedicated game frame:
 (boardgame-start "~/Dev/emacs/boardgame-org/test-world")
@@ -231,8 +289,8 @@ agy --conversation=1ad1fefa-813f-4a5c-95d7-728ff6a09cb0
 ;; 2. Open the main board file in the active game frame:
 
 #+begin_src elisp
-(load "~/Dev/emacs/boardgame-org/boardgame.el")
-(boardgame-start)
+(evil-define-key 'insert boardgame-draw-mode-map (kbd "SPC")  #'boardgame-draw-point-paint) 
+(evil-define-key 'normal boardgame-draw-mode-map (kbd "SPC")  #'boardgame-draw-point-paint) 
 #+end_src
 
 (load "~/Dev/emacs/boardgame-org/boardgame-org.el")

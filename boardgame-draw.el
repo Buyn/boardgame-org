@@ -72,6 +72,12 @@
 (defvar-local boardgame-draw--text-mode nil
   "Non-nil when Text Overwrite Mode is active within Drawing Mode.")
 
+(defvar-local boardgame-draw--follow-mode nil
+  "Non-nil when Continuous Drawing (Follow/Pen Down) Mode is active.")
+
+(defvar-local boardgame-draw--last-coord nil
+  "Last visited coordinate (X . Y) during continuous drawing.")
+
 (defvar-local boardgame-draw--glyph ?\s
   "Current drawing character (glyph).")
 
@@ -107,7 +113,14 @@
     (define-key map (kbd "<f5>") #'boardgame-draw-set-background)
     (define-key map (kbd "<f6>") #'boardgame-draw-recent-glyphs)
     (define-key map (kbd "<f7>") #'boardgame-draw-fill-region)
-    (define-key map (kbd "<f8>") #'boardgame-text-mode-toggle)
+    (define-key map (kbd "<f8>") #'boardgame-draw-toggle)
+    (define-key map (kbd "<f9>") #'boardgame-text-mode-toggle)
+    ;; Quick drawing action keys
+    (define-key map (kbd "SPC")   #'boardgame-draw-point-paint)
+    (define-key map (kbd "RET")   #'boardgame-draw-point-paint)
+    (define-key map (kbd "C-m")   #'boardgame-draw-point-paint)
+    (define-key map (kbd "f")     #'boardgame-draw-follow-toggle)
+    (define-key map (kbd "q")     #'boardgame-draw-toggle)
     ;; Standard movement keys work in drawing mode
     (define-key map (kbd "C-l") #'boardgame-render-cell)
     map)
@@ -121,22 +134,68 @@
   (when (and boardgame-board--data (not boardgame-draw--mode))
     (setq boardgame-draw--mode t)
     (setq boardgame-draw--text-mode nil)
+    (setq boardgame-draw--follow-mode nil)
+    (setq boardgame-draw--last-coord nil)
     ;; Save current colors if not already set
     (unless boardgame-draw--foreground
       (setq boardgame-draw--foreground boardgame-draw--global-foreground))
     (unless boardgame-draw--background
       (setq boardgame-draw--background boardgame-draw--global-background))
+    (add-hook 'post-command-hook #'boardgame-draw--post-command nil t)
     ;; Update status
-    (boardgame-status-update nil nil "Drawing (F8: Text)"
-                             "Glyph: space, Colors: white/black")))
+    (let ((coord (boardgame-board-current-coord)))
+      (boardgame-status-update (and coord (car coord)) (and coord (cdr coord))
+                               "Drawing"
+                               (format "Brush: '%c' (Colors: %s/%s) | SPC: paint, f: pen-toggle, F8: exit"
+                                       boardgame-draw--glyph
+                                       boardgame-draw--foreground
+                                       boardgame-draw--background)))))
 
 (defun boardgame-draw--exit-drawing-mode ()
   "Restore buffer after Drawing Mode exit."
   (when boardgame-draw--mode
     (setq boardgame-draw--mode nil)
     (setq boardgame-draw--text-mode nil)
+    (setq boardgame-draw--follow-mode nil)
+    (setq boardgame-draw--last-coord nil)
+    (remove-hook 'post-command-hook #'boardgame-draw--post-command t)
     ;; Update status
-    (boardgame-status-update nil nil nil nil)))
+    (let ((coord (boardgame-board-current-coord)))
+      (boardgame-status-update (and coord (car coord)) (and coord (cdr coord)) nil nil))))
+
+(defun boardgame-draw-follow-toggle ()
+  "Toggle continuous stroke (follow / pen down) mode in drawing mode.
+When enabled, moving the cursor paints traversed cells with the active glyph."
+  (interactive)
+  (unless boardgame-draw--mode
+    (boardgame-draw--enter-drawing-mode))
+  (setq boardgame-draw--follow-mode (not boardgame-draw--follow-mode))
+  (setq boardgame-draw--last-coord (boardgame-board-current-coord))
+  (if boardgame-draw--follow-mode
+      (progn
+        (boardgame-draw-point-paint)
+        (message "Continuous Drawing (Pen DOWN) enabled. Traversed cells will be painted."))
+    (message "Continuous Drawing (Pen UP) disabled."))
+  (let ((coord (boardgame-board-current-coord)))
+    (when coord
+      (boardgame-status-update (car coord) (cdr coord)
+                               "Drawing"
+                               (format "Brush: '%c' [Pen: %s]"
+                                       boardgame-draw--glyph
+                                       (if boardgame-draw--follow-mode "DOWN" "UP"))))))
+
+(defun boardgame-draw--post-command ()
+  "Post command hook to handle continuous stroke painting when pen is down."
+  (when (and boardgame-draw--mode boardgame-draw--follow-mode)
+    (let ((coord (boardgame-board-current-coord)))
+      (when (and coord (not (equal coord boardgame-draw--last-coord)))
+        (if boardgame-draw--last-coord
+            (boardgame-draw-stroke-move (car boardgame-draw--last-coord)
+                                        (cdr boardgame-draw--last-coord)
+                                        (car coord)
+                                        (cdr coord))
+          (boardgame-draw-paint-cell (car coord) (cdr coord)))
+        (setq boardgame-draw--last-coord coord)))))
 
 (defun boardgame-draw-toggle ()
   "Toggle Drawing Mode on or off.
@@ -406,32 +465,30 @@ Shows a menu of recently used glyphs and allows selection."
 
 (defun boardgame-draw-paint-cell (x y &optional glyph fg bg)
   "Paint a single cell at (X, Y) with current or specified drawing settings.
-GLYPH, FG, BG default to current drawing mode values if not specified."
+GLYPH, FG, BG default to current drawing mode values if not specified.
+Modifies the underlying felt layer only; objects at (X, Y) are untouched."
   (unless boardgame-board--data
     (error "Current buffer is not an active board buffer"))
   
   (let* ((board boardgame-board--data)
          (g (or glyph boardgame-draw--glyph))
          (f (or fg boardgame-draw--foreground boardgame-draw--global-foreground))
-         (b (or bg boardgame-draw--background boardgame-draw--global-background))
-         (obj-at-cell (boardgame-board-get-objects board x y)))
+         (b (or bg boardgame-draw--background boardgame-draw--global-background)))
     
-    ;; Only paint if no object is at this cell (objects are not modified)
-    (unless obj-at-cell
-      (boardgame-board-set-felt board x y g)
-      (boardgame-render-cell board (current-buffer) x y)
-      
-      ;; Update recent glyphs
-      (unless (member g boardgame-draw--recent-glyphs)
-        (push g boardgame-draw--recent-glyphs)
-        (when (> (length boardgame-draw--recent-glyphs) 10)
-          (setq boardgame-draw--recent-glyphs
-                (subseq boardgame-draw--recent-glyphs 0 10))))
-      
-      (boardgame-status-update x y "Drawing (paint)"
-                               (format "Glyph: %c, Colors: %s/%s"
-                                       g (or f "white") (or b "black")))
-      (message "Painted (%d, %d) with '%c'" x y g))))
+    (boardgame-board-set-felt board x y g)
+    (boardgame-render-cell board (current-buffer) x y)
+    
+    ;; Update recent glyphs
+    (unless (member g boardgame-draw--recent-glyphs)
+      (push g boardgame-draw--recent-glyphs)
+      (when (> (length boardgame-draw--recent-glyphs) 10)
+        (setq boardgame-draw--recent-glyphs
+              (subseq boardgame-draw--recent-glyphs 0 10))))
+    
+    (boardgame-status-update x y "Drawing (paint)"
+                             (format "Glyph: %c, Colors: %s/%s"
+                                     g (or f "white") (or b "black")))
+    (message "Painted (%d, %d) with '%c'" x y g)))
 
 (defun boardgame-draw-point-paint ()
   "Paint the cell under the cursor with current drawing settings.
@@ -451,30 +508,29 @@ Object layer remains untouched."
 
 (defun boardgame-draw-stroke-move (from-x from-y to-x to-y)
   "Paint cells along a line from (FROM-X, FROM-Y) to (TO-X, TO-Y).
-Implements Bresenham-like line drawing for continuous stroke."
+Implements Bresenham line drawing for continuous stroke."
   (let* ((dx (abs (- to-x from-x)))
          (dy (abs (- to-y from-y)))
          (sx (if (< from-x to-x) 1 -1))
          (sy (if (< from-y to-y) 1 -1))
          (err (- dx dy))
          (x from-x)
-         (y from-y))
-    
-    (while (and (>= x 0) (< x (boardgame-board-width boardgame-board--data))
+         (y from-y)
+         (done nil))
+    (while (and (not done)
+                (>= x 0) (< x (boardgame-board-width boardgame-board--data))
                 (>= y 0) (< y (boardgame-board-height boardgame-board--data)))
       (boardgame-draw-paint-cell x y)
-      
-      (let ((e2 (* 2 err)))
-        (when (>= e2 (- dy))
-          (setq err (- err dy))
-          (setq x (+ x sx)))
-        (when (and (< y (boardgame-board-height boardgame-board--data))
-                   (< e2 dx))
-          (setq err (+ err dx))
-          (setq y (+ y sy))))
-      
-      (when (and (= x to-x) (= y to-y))
-        (cl-return)))))
+      (if (and (= x to-x) (= y to-y))
+          (setq done t)
+        (let ((e2 (* 2 err)))
+          (when (>= e2 (- dy))
+            (setq err (- err dy))
+            (setq x (+ x sx)))
+          (when (and (< y (boardgame-board-height boardgame-board--data))
+                     (< e2 dx))
+            (setq err (+ err dx))
+            (setq y (+ y sy))))))))
 
 (defun boardgame-draw-stroke-end ()
   "End a continuous stroke."
@@ -520,9 +576,8 @@ Does not modify objects in the region."
         (dotimes (x (1+ (- x2 x1)))
           (let ((cx (+ x1 x))
                 (cy (+ y1 y)))
-            (unless (boardgame-board-get-objects board cx cy)
-              (boardgame-board-set-felt board cx cy g)
-              (boardgame-render-cell board (current-buffer) cx cy)))))
+            (boardgame-board-set-felt board cx cy g)
+            (boardgame-render-cell board (current-buffer) cx cy))))
       
       (boardgame-status-update nil nil "Drawing (fill-region)"
                                (format "Filled region: %dx%d" (1+ (- x2 x1)) (1+ (- y2 y1))))
@@ -577,9 +632,9 @@ If the first character is unusable, returns FALLBACK (default '*')."
   "Set up Drawing Mode bindings in `boardgame-board-mode'."
   (let ((map boardgame-board-mode-map))
     (define-key map (kbd "C-c d") #'boardgame-draw-toggle)
-    (define-key map (kbd "C-c p") #'boardgame-draw-point-paint)
+    (define-key map (kbd "C-c m") #'boardgame-draw-point-paint)
     (define-key map (kbd "C-c r") #'boardgame-draw-fill-region)
-    (define-key map (kbd "C-c i") #'boardgame-draw-pipette)
+    (define-key map (kbd "C-c p") #'boardgame-draw-pipette)
     (define-key map (kbd "C-c g") #'boardgame-draw-set-glyph)))
 
 (add-hook 'boardgame-board-mode-hook #'boardgame-draw--setup-board-mode)

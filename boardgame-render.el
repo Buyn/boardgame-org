@@ -106,49 +106,50 @@ along with text properties for glyphs and stack count indicators."
         (aset rows y row-chars)))
 
     ;; Overlay stack indicators for cells containing objects
-    (let ((all-objects (boardgame-board-all-objects board))
-          (visited-coords (make-hash-table :test 'equal)))
-      (dolist (obj all-objects)
-        (let ((coord (cons (boardgame-object-x obj) (boardgame-object-y obj))))
-          (unless (gethash coord visited-coords)
-            (puthash coord t visited-coords)
-            (let* ((x (car coord))
-                   (y (cdr coord)))
+    (unless (bound-and-true-p boardgame-draw--mode)
+      (let ((all-objects (boardgame-board-all-objects board))
+            (visited-coords (make-hash-table :test 'equal)))
+        (dolist (obj all-objects)
+          (let ((coord (cons (boardgame-object-x obj) (boardgame-object-y obj))))
+            (unless (gethash coord visited-coords)
+              (puthash coord t visited-coords)
+              (let* ((x (car coord))
+                     (y (cdr coord)))
+                (when (and (>= x 0) (< x width) (>= y 0) (< y height))
+                  (let* ((objs (boardgame-board-get-objects board x y))
+                         (cnt (length objs)))
+                    ;; If cell has objects and x > 0, place stack indicator at (x-1, y)
+                    (when (and (> cnt 0) (> x 0))
+                      (let ((ind-char (boardgame-object-stack-indicator cnt)))
+                        (when ind-char
+                          (let ((row (aref rows y)))
+                            (aset row (1- x)
+                                  (list :char ind-char
+                                        :face 'boardgame-indicator-face
+                                        :type :indicator
+                                        :x (1- x) :y y)))))))))))))
+
+      ;; Overlay topmost object glyphs
+      (let ((visited-obj-coords (make-hash-table :test 'equal)))
+        (dolist (obj (boardgame-board-all-objects board))
+          (let* ((x (boardgame-object-x obj))
+                 (y (boardgame-object-y obj))
+                 (coord (cons x y)))
+            (unless (gethash coord visited-obj-coords)
+              (puthash coord t visited-obj-coords)
               (when (and (>= x 0) (< x width) (>= y 0) (< y height))
                 (let* ((objs (boardgame-board-get-objects board x y))
-                       (cnt (length objs)))
-                  ;; If cell has objects and x > 0, place stack indicator at (x-1, y)
-                  (when (and (> cnt 0) (> x 0))
-                    (let ((ind-char (boardgame-object-stack-indicator cnt)))
-                      (when ind-char
-                        (let ((row (aref rows y)))
-                          (aset row (1- x)
-                                (list :char ind-char
-                                      :face 'boardgame-indicator-face
-                                      :type :indicator
-                                      :x (1- x) :y y))))))))))))
-
-    ;; Overlay topmost object glyphs
-    (let ((visited-obj-coords (make-hash-table :test 'equal)))
-      (dolist (obj (boardgame-board-all-objects board))
-        (let* ((x (boardgame-object-x obj))
-               (y (boardgame-object-y obj))
-               (coord (cons x y)))
-          (unless (gethash coord visited-obj-coords)
-            (puthash coord t visited-obj-coords)
-            (when (and (>= x 0) (< x width) (>= y 0) (< y height))
-              (let* ((objs (boardgame-board-get-objects board x y))
-                     (glyph (boardgame-object-resolve-glyph objs))
-                     (face-props (boardgame-object-resolve-face objs))
-                     (char-code (if (> (length glyph) 0) (aref glyph 0) ?*))
-                     (row (aref rows y)))
-                (aset row x
-                      (list :char char-code
-                            :face (or face-props 'default)
-                            :type :object
-                            :objects objs
-                            :x x :y y))))))))
-    rows)))
+                       (glyph (boardgame-object-resolve-glyph objs))
+                       (face-props (boardgame-object-resolve-face objs))
+                       (char-code (if (> (length glyph) 0) (aref glyph 0) ?*))
+                       (row (aref rows y)))
+                  (aset row x
+                        (list :char char-code
+                              :face (or face-props 'default)
+                              :type :object
+                              :objects objs
+                              :x x :y y)))))))))
+    rows))
 
 ;; -----------------------------------------------------------------------------
 ;; Full Board Buffer Render
@@ -194,7 +195,8 @@ Also re-evaluates the stack indicator at (X-1, Y)."
   (when (and (>= x 0) (< x (boardgame-board-width board))
              (>= y 0) (< y (boardgame-board-height board)))
     (let ((inhibit-read-only t)
-          (objs (boardgame-board-get-objects board x y)))
+          (objs (unless (bound-and-true-p boardgame-draw--mode)
+                  (boardgame-board-get-objects board x y))))
       (with-current-buffer buffer
         (save-excursion
           ;; Update object glyph or felt at (x, y)

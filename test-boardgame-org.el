@@ -935,8 +935,58 @@
           (boardgame-draw-mode)
           (should boardgame-draw--mode)
           (should (eq (lookup-key boardgame-draw-mode-map (kbd "<f2>")) #'boardgame-draw-pipette))
+          (should (eq (lookup-key boardgame-draw-mode-map (kbd "<f8>")) #'boardgame-draw-toggle))
+          (should (eq (lookup-key boardgame-draw-mode-map (kbd "SPC")) #'boardgame-draw-point-paint))
+          (should (eq (lookup-key boardgame-draw-mode-map (kbd "f")) #'boardgame-draw-follow-toggle))
           (boardgame-draw-mode)
           (should-not boardgame-draw--mode))
+      (when (buffer-live-p board-buf) (kill-buffer board-buf)))))
+
+(ert-deftest boardgame-test-draw-mode-hides-objects-and-follow-mode ()
+  "Test that objects are visually hidden during drawing mode and follow mode paints on movement."
+  (let* ((board (boardgame-board-create-empty "Draw Hide Test" 10 10 ?\.))
+         (board-buf (boardgame-board-setup-buffer board)))
+    (unwind-protect
+        (with-current-buffer board-buf
+          (let ((obj (boardgame-object-create :name "Test Object" :x 3 :y 3 :glyph "O")))
+            (boardgame-board-add-object board obj))
+          ;; In normal mode, cell (3,3) shows object 'O'
+          (boardgame-board-refresh)
+          (goto-char (boardgame-render-coord-to-pos board 3 3))
+          (should (eq (char-after) ?O))
+
+          ;; In draw mode, cell (3,3) hides object and shows felt '.'
+          (boardgame-draw-mode)
+          (should boardgame-draw--mode)
+          (goto-char (boardgame-render-coord-to-pos board 3 3))
+          (should (eq (char-after) ?\.))
+
+          ;; Paint at (3,3) with brush '#' modifies felt underneath
+          (boardgame-draw-set-glyph ?#)
+          (boardgame-board-goto-coord 3 3 board-buf)
+          (boardgame-draw-point-paint)
+          (should (eq (boardgame-board-get-felt board 3 3) ?#))
+          (goto-char (boardgame-render-coord-to-pos board 3 3))
+          (should (eq (char-after) ?#))
+
+          ;; Test follow mode (pen down)
+          (boardgame-draw-follow-toggle)
+          (should boardgame-draw--follow-mode)
+          ;; Move cursor to (4,3) and trigger post-command-hook
+          (boardgame-board-goto-coord 4 3 board-buf)
+          (boardgame-draw--post-command)
+          (should (eq (boardgame-board-get-felt board 4 3) ?#))
+
+          ;; Disable follow mode and exit draw mode
+          (boardgame-draw-follow-toggle)
+          (should-not boardgame-draw--follow-mode)
+          (boardgame-draw-mode)
+          (should-not boardgame-draw--mode)
+
+          ;; Object 'O' is restored over edited felt '#'
+          (goto-char (boardgame-render-coord-to-pos board 3 3))
+          (should (eq (char-after) ?O))
+          (should (eq (boardgame-board-get-felt board 3 3) ?#)))
       (when (buffer-live-p board-buf) (kill-buffer board-buf)))))
 
 ;; -----------------------------------------------------------------------------

@@ -105,13 +105,29 @@ Enforces bounds and native scrolling."
       (when coord
         (let* ((x (car coord))
                (y (cdr coord))
-               (objs (boardgame-board-get-objects boardgame-board--data x y))
-               (obj-info (if objs
-                             (format "Object: %s (total: %d)"
-                                     (boardgame-object-name (car objs))
-                                     (length objs))
-                           "Empty cell")))
-          (boardgame-status-update x y nil obj-info))))))
+               (is-drawing (bound-and-true-p boardgame-draw--mode))
+               (is-text (bound-and-true-p boardgame-draw--text-mode))
+               (objs (unless is-drawing
+                       (boardgame-board-get-objects boardgame-board--data x y)))
+               (felt-char (boardgame-board-get-felt boardgame-board--data x y))
+               (mode-label (cond
+                            (is-text "Text Mode")
+                            (is-drawing "Drawing")
+                            (t "")))
+               (obj-info (cond
+                          (is-text
+                           (format "Felt: '%c' (Typing replaces char)" felt-char))
+                          (is-drawing
+                           (format "Felt: '%c' | Brush: '%c' [Pen: %s]"
+                                   felt-char
+                                   (bound-and-true-p boardgame-draw--glyph)
+                                   (if (bound-and-true-p boardgame-draw--follow-mode) "DOWN" "UP")))
+                          (objs
+                           (format "Object: %s (total: %d)"
+                                   (boardgame-object-name (car objs))
+                                   (length objs)))
+                          (t (format "Empty cell (Felt: '%c')" felt-char)))))
+          (boardgame-status-update x y mode-label obj-info))))))
 
 ;; -----------------------------------------------------------------------------
 ;; Buffer Creation and Setup
