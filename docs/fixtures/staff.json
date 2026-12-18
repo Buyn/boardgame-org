@@ -1,0 +1,40 @@
+{
+  "staff": [
+    {
+      "id": 1,
+      "email": "head.admin@masofist.kz",
+      "name": "Айдар Султанов",
+      "roles": ["moderator", "admin"],
+      "is_head": true,
+      "status": "active",
+      "password": "StaffPassword123!",
+      "totp_code": "123456",
+      "recovery_codes": ["REC-1111", "REC-2222"],
+      "on_duty": false
+    },
+    {
+      "id": 2,
+      "email": "moderator@masofist.kz",
+      "name": "Елена Ким",
+      "roles": ["moderator"],
+      "is_head": false,
+      "status": "active",
+      "password": "StaffPassword123!",
+      "totp_code": "654321",
+      "recovery_codes": ["REC-3333"],
+      "on_duty": true
+    },
+    {
+      "id": 3,
+      "email": "admin@masofist.kz",
+      "name": "Руслан Омаров",
+      "roles": ["admin"],
+      "is_head": false,
+      "status": "active",
+      "password": "StaffPassword123!",
+      "totp_code": "111222",
+      "recovery_codes": ["REC-4444"],
+      "on_duty": false
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "codes": [
+    "N-01", "N-02", "N-03", "N-04", "N-05",
+    "N-06", "N-07", "N-08", "N-09", "N-10",
+    "N-11", "N-12", "N-13", "N-14", "N-15",
+    "N-16", "N-17", "N-18", "N-19", "N-20",
+    "N-21", "N-22", "N-23", "N-24", "N-25"
+  ],
+  "notifications": [
+    {
+      "id": 2001,
+      "account_id": 1001,
+      "code": "N-01",
+      "event_key": "ad-1287-approved",
+      "params": {
+        "ad_id": 1287,
+        "ad_title": "Классический массаж спины и шеи"
+      },
+      "created_at": "2026-12-01T09:15:00Z",
+      "read_at": "2026-12-01T10:00:00Z"
+    },
+    {
+      "id": 2002,
+      "account_id": 1001,
+      "code": "N-12",
+      "event_key": "wallet-topup-7001",
+      "params": {
+        "amount_kzt": 10000,
+        "payment_id": 7001
+      },
+      "created_at": "2026-12-01T09:00:00Z",
+      "read_at": null
+    },
+    {
+      "id": 2003,
+      "account_id": 1002,
+      "code": "N-02",
+      "event_key": "ad-1298-rejected",
+      "params": {
+        "ad_id": 1298,
+        "reason_ids": ["incomplete_description"],
+        "correction_deadline_at": "2026-12-16T12:00:00Z"
+      },
+      "created_at": "2026-12-14T12:00:00Z",
+      "read_at": null
+    }
+  ]
+}

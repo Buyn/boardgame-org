@@ -1,0 +1,212 @@
+{
+  "accounts": [
+    {
+      "id": 1001,
+      "name": "Алия Нурланова",
+      "phone": "+77011234567",
+      "email": "aliya@example.kz",
+      "email_verified": true,
+      "pending_email": null,
+      "password": "Password123!",
+      "status": "active",
+      "wallet_balance_kzt": 8500,
+      "verified_phones": [
+        {
+          "phone": "+77011234567",
+          "verified_at": "2026-11-01T10:00:00Z"
+        },
+        {
+          "phone": "+77017654321",
+          "verified_at": "2026-11-10T12:30:00Z"
+        }
+      ],
+      "suspension_reasons": [],
+      "notification_email_consent": {
+        "granted": true,
+        "updated_at": "2026-11-01T10:05:00Z",
+        "source": "MS-01",
+        "version": 1
+      },
+      "email_language": "ru",
+      "email_undeliverable": false,
+      "accepted_docs": {
+        "offer": 2,
+        "privacy": 1
+      },
+      "created_at": "2026-11-01T10:00:00Z",
+      "last_password_change_at": "2026-11-01T10:00:00Z"
+    },
+    {
+      "id": 1002,
+      "name": "Тимур Сериков",
+      "phone": "+77022223344",
+      "email": "timur@example.kz",
+      "email_verified": true,
+      "pending_email": null,
+      "password": "Password123!",
+      "status": "active",
+      "wallet_balance_kzt": -2000,
+      "verified_phones": [
+        {
+          "phone": "+77022223344",
+          "verified_at": "2026-11-02T09:00:00Z"
+        }
+      ],
+      "suspension_reasons": [],
+      "notification_email_consent": {
+        "granted": false,
+        "updated_at": "2026-11-02T09:00:00Z",
+        "source": "MS-01",
+        "version": 1
+      },
+      "email_language": "ru",
+      "email_undeliverable": false,
+      "accepted_docs": {
+        "offer": 2,
+        "privacy": 1
+      },
+      "created_at": "2026-11-02T09:00:00Z",
+      "last_password_change_at": "2026-11-02T09:00:00Z"
+    },
+    {
+      "id": 1003,
+      "name": "Динара Касымова",
+      "phone": "+77053334455",
+      "email": "dinara@example.kz",
+      "email_verified": true,
+      "pending_email": null,
+      "password": "Password123!",
+      "status": "blocked",
+      "block_info": {
+        "reasons": ["prohibited_services"],
+        "comment": "Систематическое нарушение правил размещения",
+        "blocked_at": "2026-12-01T11:20:00Z",
+        "admin_id": 2
+      },
+      "wallet_balance_kzt": 1500,
+      "verified_phones": [
+        {
+          "phone": "+77053334455",
+          "verified_at": "2026-11-03T14:00:00Z"
+        }
+      ],
+      "suspension_reasons": ["blocked"],
+      "notification_email_consent": {
+        "granted": false,
+        "updated_at": "2026-11-03T14:00:00Z",
+        "source": "MS-01",
+        "version": 1
+      },
+      "email_language": "kk",
+      "email_undeliverable": false,
+      "accepted_docs": {
+        "offer": 1,
+        "privacy": 1
+      },
+      "created_at": "2026-11-03T14:00:00Z",
+      "last_password_change_at": "2026-11-03T14:00:00Z"
+    },
+    {
+      "id": 1004,
+      "name": "Марат Ахметов",
+      "phone": "+77074445566",
+      "email": "marat@example.kz",
+      "email_verified": true,
+      "pending_email": null,
+      "password": "Password123!",
+      "status": "active",
+      "wallet_balance_kzt": 3000,
+      "verified_phones": [
+        {
+          "phone": "+77074445566",
+          "verified_at": "2026-11-04T08:00:00Z"
+        }
+      ],
+      "suspension_reasons": ["unaccepted_legal_doc"],
+      "notification_email_consent": {
+        "granted": true,
+        "updated_at": "2026-11-04T08:05:00Z",
+        "source": "MS-01",
+        "version": 1
+      },
+      "email_language": "ru",
+      "email_undeliverable": false,
+      "accepted_docs": {
+        "offer": 1,
+        "privacy": 1
+      },
+      "created_at": "2026-11-04T08:00:00Z",
+      "last_password_change_at": "2026-11-04T08:00:00Z"
+    }
+  ],
+  "blocked_contacts": [
+    {
+      "id": 1,
+      "contact_type": "phone",
+      "value": "+77009998877",
+      "deleted_account_id": 999,
+      "reason": "Повторная публикация запрещённых услуг",
+      "created_at": "2026-11-15T10:00:00Z",
+      "active": true
+    }
+  ],
+  "wallet_transactions": [
+    {
+      "id": 5001,
+      "account_id": 1001,
+      "type": "top_up",
+      "amount_kzt": 10000,
+      "balance_after_kzt": 10000,
+      "ref_type": "payment",
+      "ref_id": 7001,
+      "created_at": "2026-12-01T09:00:00Z"
+    },
+    {
+      "id": 5002,
+      "account_id": 1001,
+      "type": "placement_payment",
+      "amount_kzt": -1500,
+      "balance_after_kzt": 8500,
+      "ref_type": "placement",
+      "ref_id": 3001,
+      "created_at": "2026-12-01T09:10:00Z"
+    },
+    {
+      "id": 5003,
+      "account_id": 1002,
+      "type": "bank_chargeback",
+      "amount_kzt": -2000,
+      "balance_after_kzt": -2000,
+      "ref_type": "payment",
+      "ref_id": 7002,
+      "created_at": "2026-12-05T14:00:00Z"
+    }
+  ],
+  "payments": [
+    {
+      "id": 7001,
+      "account_id": 1001,
+      "amount_kzt": 10000,
+      "currency": "KZT",
+      "status": "paid",
+      "provider": "mock-kassa",
+      "provider_payment_id": "MK-20261201-001",
+      "created_at": "2026-12-01T08:59:00Z",
+      "paid_at": "2026-12-01T09:00:00Z"
+    },
+    {
+      "id": 7003,
+      "account_id": 1001,
+      "amount_kzt": 2000,
+      "currency": "KZT",
+      "status": "needs_review",
+      "provider": "mock-kassa",
+      "provider_payment_id": "MK-20261215-009",
+      "site_status": "awaiting_payment",
+      "provider_status": "captured",
+      "created_at": "2026-12-15T16:20:00Z",
+      "paid_at": null,
+      "resolution": null
+    }
+  ]
+}

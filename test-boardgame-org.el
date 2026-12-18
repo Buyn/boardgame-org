@@ -1337,4 +1337,32 @@ Verifies that the dedicated game frame layout is preserved."
       (when (buffer-live-p status-buf) (kill-buffer status-buf))
       (when (file-exists-p tmp-dir) (delete-directory tmp-dir t)))))
 
+(ert-deftest boardgame-test-draw-point-paint-preserves-cursor-and-size ()
+  "Test that painting a symbol in drawing mode replaces the cell under point
+without shifting the cursor left or changing buffer size."
+  (let* ((board (boardgame-board-create-empty "Draw Cursor Test" 10 10 ?\.))
+         (buf (boardgame-board-setup-buffer board)))
+    (unwind-protect
+        (with-current-buffer buf
+          (let ((orig-size (buffer-size)))
+            (boardgame-draw-toggle)
+            (boardgame-draw-set-glyph ?#)
+            (boardgame-board-goto-coord 3 3 buf)
+            (let ((orig-pos (point)))
+              ;; Paint once
+              (boardgame-draw-point-paint)
+              (should (= (point) orig-pos))
+              (should (equal (boardgame-board-current-coord) '(3 . 3)))
+              (should (= (char-after (point)) ?#))
+              (should (= (buffer-size) orig-size))
+              ;; Paint again with a different glyph at the same cell
+              (boardgame-draw-set-glyph ?@)
+              (boardgame-draw-point-paint)
+              (should (= (point) orig-pos))
+              (should (equal (boardgame-board-current-coord) '(3 . 3)))
+              (should (= (char-after (point)) ?@))
+              (should (= (buffer-size) orig-size)))))
+      (when (buffer-live-p buf)
+        (kill-buffer buf)))))
+
 ;;; test-boardgame-org.el ends here

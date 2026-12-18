@@ -1,0 +1,53 @@
+goog.provide('app.features.staff.auth');
+/**
+ * AD-01 / MD-01: Isolated staff login with email, password, and 2FA TOTP/recovery code.
+ */
+app.features.staff.auth.staff_login_page = (function app$features$staff$auth$staff_login_page(){
+var local = reagent.core.atom.cljs$core$IFn$_invoke$arity$1(new cljs.core.PersistentArrayMap(null, 5, [new cljs.core.Keyword(null,"email","email",1415816706),"",new cljs.core.Keyword(null,"password","password",417022471),"",new cljs.core.Keyword(null,"code","code",1586293142),"",new cljs.core.Keyword(null,"submitting?","submitting?",1281507942),false,new cljs.core.Keyword(null,"error","error",-978969032),null], null));
+return (function (){
+var map__20398 = cljs.core.deref(local);
+var map__20398__$1 = cljs.core.__destructure_map(map__20398);
+var email = cljs.core.get.cljs$core$IFn$_invoke$arity$2(map__20398__$1,new cljs.core.Keyword(null,"email","email",1415816706));
+var password = cljs.core.get.cljs$core$IFn$_invoke$arity$2(map__20398__$1,new cljs.core.Keyword(null,"password","password",417022471));
+var code = cljs.core.get.cljs$core$IFn$_invoke$arity$2(map__20398__$1,new cljs.core.Keyword(null,"code","code",1586293142));
+var submitting_QMARK_ = cljs.core.get.cljs$core$IFn$_invoke$arity$2(map__20398__$1,new cljs.core.Keyword(null,"submitting?","submitting?",1281507942));
+var error = cljs.core.get.cljs$core$IFn$_invoke$arity$2(map__20398__$1,new cljs.core.Keyword(null,"error","error",-978969032));
+var submit_BANG_ = (function (e){
+e.preventDefault();
+
+cljs.core.swap_BANG_.cljs$core$IFn$_invoke$arity$variadic(local,cljs.core.assoc,new cljs.core.Keyword(null,"submitting?","submitting?",1281507942),true,cljs.core.prim_seq.cljs$core$IFn$_invoke$arity$2([new cljs.core.Keyword(null,"error","error",-978969032),null], 0));
+
+return app.services.registry.call_service.cljs$core$IFn$_invoke$arity$2(new cljs.core.Keyword("staff","login","staff/login",14538895),new cljs.core.PersistentArrayMap(null, 3, [new cljs.core.Keyword(null,"email","email",1415816706),email,new cljs.core.Keyword(null,"password","password",417022471),password,new cljs.core.Keyword(null,"code","code",1586293142),code], null)).then((function (resp){
+if(cljs.core.truth_(new cljs.core.Keyword(null,"ok?","ok?",447310304).cljs$core$IFn$_invoke$arity$1(resp))){
+var sess = new cljs.core.Keyword(null,"session","session",1008279103).cljs$core$IFn$_invoke$arity$1(new cljs.core.Keyword(null,"data","data",-232669377).cljs$core$IFn$_invoke$arity$1(resp));
+var roles = cljs.core.set(new cljs.core.Keyword(null,"roles","roles",143379530).cljs$core$IFn$_invoke$arity$1(sess));
+app.state.set_staff_session_BANG_(sess);
+
+cljs.core.swap_BANG_.cljs$core$IFn$_invoke$arity$4(local,cljs.core.assoc,new cljs.core.Keyword(null,"submitting?","submitting?",1281507942),false);
+
+if(cljs.core.contains_QMARK_(roles,new cljs.core.Keyword(null,"moderator","moderator",2064262666))){
+return app.router.navigate_BANG_.cljs$core$IFn$_invoke$arity$1("/staff/moderation/queue");
+} else {
+if(cljs.core.contains_QMARK_(roles,new cljs.core.Keyword(null,"admin","admin",-1239101627))){
+return app.router.navigate_BANG_.cljs$core$IFn$_invoke$arity$1("/staff/admin/search");
+} else {
+return app.router.navigate_BANG_.cljs$core$IFn$_invoke$arity$1("/staff");
+
+}
+}
+} else {
+return cljs.core.swap_BANG_.cljs$core$IFn$_invoke$arity$variadic(local,cljs.core.assoc,new cljs.core.Keyword(null,"submitting?","submitting?",1281507942),false,cljs.core.prim_seq.cljs$core$IFn$_invoke$arity$2([new cljs.core.Keyword(null,"error","error",-978969032),app.errors.user_message(new cljs.core.Keyword(null,"error","error",-978969032).cljs$core$IFn$_invoke$arity$1(resp))], 0));
+}
+}));
+});
+return new cljs.core.PersistentVector(null, 3, 5, cljs.core.PersistentVector.EMPTY_NODE, [app.ui.layout.shells.staff_layout,new cljs.core.PersistentArrayMap(null, 1, [new cljs.core.Keyword(null,"header-props","header-props",742830512),new cljs.core.PersistentArrayMap(null, 2, [new cljs.core.Keyword(null,"panel-title","panel-title",-936837195),"\u0412\u0445\u043E\u0434 \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u043A\u0430",new cljs.core.Keyword(null,"nav-items","nav-items",1888876708),cljs.core.PersistentVector.EMPTY], null)], null),new cljs.core.PersistentVector(null, 6, 5, cljs.core.PersistentVector.EMPTY_NODE, [new cljs.core.Keyword(null,"div","div",1057191632),new cljs.core.PersistentArrayMap(null, 1, [new cljs.core.Keyword(null,"class","class",-2030961996),"max-w-sm mx-auto bg-surface-paper border border-line rounded-xl p-5 shadow-sm"], null),new cljs.core.PersistentVector(null, 3, 5, cljs.core.PersistentVector.EMPTY_NODE, [new cljs.core.Keyword(null,"h1","h1",-1896887462),new cljs.core.PersistentArrayMap(null, 1, [new cljs.core.Keyword(null,"class","class",-2030961996),"text-page-title font-bold text-ink mb-4"], null),"\u0412\u0445\u043E\u0434 \u0432 \u043F\u0430\u043D\u0435\u043B\u044C \u0441\u043E\u0442\u0440\u0443\u0434\u043D\u0438\u043A\u043E\u0432"], null),(cljs.core.truth_(error)?new cljs.core.PersistentVector(null, 3, 5, cljs.core.PersistentVector.EMPTY_NODE, [new cljs.core.Keyword(null,"div","div",1057191632),new cljs.core.PersistentArrayMap(null, 1, [new cljs.core.Keyword(null,"class","class",-2030961996),"mb-3"], null),new cljs.core.PersistentVector(null, 3, 5, cljs.core.PersistentVector.EMPTY_NODE, [app.ui.components.alerts.alert,new cljs.core.PersistentArrayMap(null, 1, [new cljs.core.Keyword(null,"tone","tone",-1422788785),new cljs.core.Keyword(null,"bad","bad",1127186645)], null),error], null)], null):null),new cljs.core.PersistentVector(null, 6, 5, cljs.core.PersistentVector.EMPTY_NODE, [new cljs.core.Keyword(null,"form","form",-1624062471),new cljs.core.PersistentArrayMap(null, 1, [new cljs.core.Keyword(null,"on-submit","on-submit",1227871159),submit_BANG_], null),new cljs.core.PersistentVector(null, 2, 5, cljs.core.PersistentVector.EMPTY_NODE, [app.ui.components.forms.text_input,new cljs.core.PersistentArrayMap(null, 7, [new cljs.core.Keyword(null,"id","id",-1388402092),"staff-email",new cljs.core.Keyword(null,"label","label",1718410804),"\u0420\u0430\u0431\u043E\u0447\u0438\u0439 e-mail",new cljs.core.Keyword(null,"type","type",1174270348),"email",new cljs.core.Keyword(null,"value","value",305978217),email,new cljs.core.Keyword(null,"required?","required?",-872514462),true,new cljs.core.Keyword(null,"placeholder","placeholder",-104873083),"moderator@masofist.kz",new cljs.core.Keyword(null,"on-change","on-change",-732046149),(function (p1__20395_SHARP_){
+return cljs.core.swap_BANG_.cljs$core$IFn$_invoke$arity$4(local,cljs.core.assoc,new cljs.core.Keyword(null,"email","email",1415816706),p1__20395_SHARP_);
+})], null)], null),new cljs.core.PersistentVector(null, 2, 5, cljs.core.PersistentVector.EMPTY_NODE, [app.ui.components.forms.text_input,new cljs.core.PersistentArrayMap(null, 6, [new cljs.core.Keyword(null,"id","id",-1388402092),"staff-password",new cljs.core.Keyword(null,"label","label",1718410804),"\u041F\u0430\u0440\u043E\u043B\u044C",new cljs.core.Keyword(null,"type","type",1174270348),"password",new cljs.core.Keyword(null,"value","value",305978217),password,new cljs.core.Keyword(null,"required?","required?",-872514462),true,new cljs.core.Keyword(null,"on-change","on-change",-732046149),(function (p1__20396_SHARP_){
+return cljs.core.swap_BANG_.cljs$core$IFn$_invoke$arity$4(local,cljs.core.assoc,new cljs.core.Keyword(null,"password","password",417022471),p1__20396_SHARP_);
+})], null)], null),new cljs.core.PersistentVector(null, 2, 5, cljs.core.PersistentVector.EMPTY_NODE, [app.ui.components.forms.text_input,new cljs.core.PersistentArrayMap(null, 6, [new cljs.core.Keyword(null,"id","id",-1388402092),"staff-totp",new cljs.core.Keyword(null,"label","label",1718410804),"\u041A\u043E\u0434 \u0438\u0437 \u043F\u0440\u0438\u043B\u043E\u0436\u0435\u043D\u0438\u044F (TOTP) \u0438\u043B\u0438 \u043A\u043E\u0434 \u0432\u043E\u0441\u0441\u0442\u0430\u043D\u043E\u0432\u043B\u0435\u043D\u0438\u044F",new cljs.core.Keyword(null,"value","value",305978217),code,new cljs.core.Keyword(null,"required?","required?",-872514462),true,new cljs.core.Keyword(null,"placeholder","placeholder",-104873083),"123456",new cljs.core.Keyword(null,"on-change","on-change",-732046149),(function (p1__20397_SHARP_){
+return cljs.core.swap_BANG_.cljs$core$IFn$_invoke$arity$4(local,cljs.core.assoc,new cljs.core.Keyword(null,"code","code",1586293142),p1__20397_SHARP_);
+})], null)], null),new cljs.core.PersistentVector(null, 3, 5, cljs.core.PersistentVector.EMPTY_NODE, [app.ui.components.buttons.button,new cljs.core.PersistentArrayMap(null, 4, [new cljs.core.Keyword(null,"type","type",1174270348),"submit",new cljs.core.Keyword(null,"variant","variant",-424354234),new cljs.core.Keyword(null,"primary","primary",817773892),new cljs.core.Keyword(null,"block?","block?",1102479923),true,new cljs.core.Keyword(null,"loading?","loading?",1905707049),submitting_QMARK_], null),"\u0412\u043E\u0439\u0442\u0438"], null)], null),((app.config.testing_mode_QMARK_)?new cljs.core.PersistentVector(null, 6, 5, cljs.core.PersistentVector.EMPTY_NODE, [new cljs.core.Keyword(null,"div","div",1057191632),new cljs.core.PersistentArrayMap(null, 1, [new cljs.core.Keyword(null,"class","class",-2030961996),"mt-4 pt-3 border-t border-line-soft text-caption text-ink-muted space-y-1"], null),new cljs.core.PersistentVector(null, 3, 5, cljs.core.PersistentVector.EMPTY_NODE, [new cljs.core.Keyword(null,"div","div",1057191632),new cljs.core.PersistentArrayMap(null, 1, [new cljs.core.Keyword(null,"class","class",-2030961996),"font-semibold text-ink"], null),"\u0422\u0435\u0441\u0442\u043E\u0432\u044B\u0435 \u0443\u0447\u0451\u0442\u043D\u044B\u0435 \u0437\u0430\u043F\u0438\u0441\u0438 (\u043F\u0430\u0440\u043E\u043B\u044C: StaffPassword123!):"], null),new cljs.core.PersistentVector(null, 2, 5, cljs.core.PersistentVector.EMPTY_NODE, [new cljs.core.Keyword(null,"div","div",1057191632),"\u0413\u043B\u0430\u0432. \u0430\u0434\u043C\u0438\u043D + \u041C\u043E\u0434\u0435\u0440\u0430\u0442\u043E\u0440: head.admin@masofist.kz \u00B7 TOTP: 123456"], null),new cljs.core.PersistentVector(null, 2, 5, cljs.core.PersistentVector.EMPTY_NODE, [new cljs.core.Keyword(null,"div","div",1057191632),"\u041C\u043E\u0434\u0435\u0440\u0430\u0442\u043E\u0440: moderator@masofist.kz \u00B7 TOTP: 654321"], null),new cljs.core.PersistentVector(null, 2, 5, cljs.core.PersistentVector.EMPTY_NODE, [new cljs.core.Keyword(null,"div","div",1057191632),"\u0410\u0434\u043C\u0438\u043D\u0438\u0441\u0442\u0440\u0430\u0442\u043E\u0440: admin@masofist.kz \u00B7 TOTP: 111222"], null)], null):null)], null)], null);
+});
+});
+
+//# sourceMappingURL=app.features.staff.auth.js.map

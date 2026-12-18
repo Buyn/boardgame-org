@@ -1,0 +1,79 @@
+{
+  "cities": [
+    {
+      "id": 1,
+      "slug": "astana",
+      "status": "active",
+      "names": {
+        "ru": "Астана",
+        "kk": "Астана"
+      },
+      "page_titles": {
+        "ru": "Массаж в Астане",
+        "kk": "Астанадағы массаж"
+      }
+    }
+  ],
+  "districts": [
+    {
+      "id": 101,
+      "city_slug": "astana",
+      "slug": "esil",
+      "status": "active",
+      "names": {
+        "ru": "Есиль",
+        "kk": "Есіл"
+      }
+    },
+    {
+      "id": 102,
+      "city_slug": "astana",
+      "slug": "saryarka",
+      "status": "active",
+      "names": {
+        "ru": "Сарыарка",
+        "kk": "Сарыарқа"
+      }
+    },
+    {
+      "id": 103,
+      "city_slug": "astana",
+      "slug": "almaty",
+      "status": "active",
+      "names": {
+        "ru": "Алматы",
+        "kk": "Алматы"
+      }
+    },
+    {
+      "id": 104,
+      "city_slug": "astana",
+      "slug": "baikonyr",
+      "status": "active",
+      "names": {
+        "ru": "Байконур",
+        "kk": "Байқоңыр"
+      }
+    },
+    {
+      "id": 105,
+      "city_slug": "astana",
+      "slug": "nura",
+      "status": "active",
+      "names": {
+        "ru": "Нура",
+        "kk": "Нұра"
+      }
+    },
+    {
+      "id": 106,
+      "city_slug": "astana",
+      "slug": "saraishyk",
+      "status": "active",
+      "names": {
+        "ru": "Сарайшык",
+        "kk": "Сарайшық"
+      }
+    }
+  ]
+}

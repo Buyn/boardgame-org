@@ -1,0 +1,124 @@
+{
+  "placement_rules_versions": [
+    {
+      "version": 1,
+      "effective_date": "2026-10-01",
+      "requires_recheck": false,
+      "changes": {
+        "ru": "Первая редакция правил размещения объявлений.",
+        "kk": "Хабарландыру орналастыру ережелерінің бірінші редакциясы."
+      },
+      "published_by_staff_id": 1,
+      "published_at": "2026-10-01T00:00:00Z",
+      "cancelled": false
+    },
+    {
+      "version": 2,
+      "effective_date": "2026-11-15",
+      "requires_recheck": true,
+      "changes": {
+        "ru": "Уточнены требования к фотографиям и запрету дубликатов.",
+        "kk": "Фотосуреттерге қойылатын талаптар мен көшірмелерге тыйым нақтыланды."
+      },
+      "published_by_staff_id": 1,
+      "published_at": "2026-11-10T10:00:00Z",
+      "cancelled": false
+    }
+  ],
+  "rejection_reasons": [
+    {
+      "id": "photo_quality",
+      "system": false,
+      "requires_comment": false,
+      "order": 1,
+      "active": true,
+      "labels": {
+        "ru": "Неподходящее или некачественное фото",
+        "kk": "Сәйкес келмейтін немесе сапасыз фото"
+      }
+    },
+    {
+      "id": "incomplete_description",
+      "system": false,
+      "requires_comment": false,
+      "order": 2,
+      "active": true,
+      "labels": {
+        "ru": "Недостаточно информации об услугах",
+        "kk": "Қызметтер туралы ақпарат жеткіліксіз"
+      }
+    },
+    {
+      "id": "prohibited_services",
+      "system": true,
+      "requires_comment": true,
+      "order": 3,
+      "active": true,
+      "labels": {
+        "ru": "Запрещённые услуги или нарушение правил",
+        "kk": "Тыйым салынған қызметтер немесе ережені бұзу"
+      }
+    },
+    {
+      "id": "other",
+      "system": false,
+      "requires_comment": true,
+      "order": 99,
+      "active": true,
+      "labels": {
+        "ru": "Другое",
+        "kk": "Басқа"
+      }
+    }
+  ],
+  "moderation_history": [
+    {
+      "id": 6001,
+      "entry_type": "decision",
+      "ad_id": 1287,
+      "update_request_id": null,
+      "decision": "approve",
+      "reason_ids": [],
+      "comment_for_therapist": null,
+      "internal_reason": null,
+      "staff_id": 2,
+      "rules_version": 2,
+      "snapshot_id": null,
+      "correction_deadline_at": null,
+      "created_at": "2026-12-01T09:15:00Z"
+    },
+    {
+      "id": 6002,
+      "entry_type": "decision",
+      "ad_id": 1298,
+      "update_request_id": null,
+      "decision": "reject",
+      "reason_ids": ["incomplete_description"],
+      "comment_for_therapist": "Укажите длительность сеанса и виды массажа.",
+      "internal_reason": null,
+      "staff_id": 2,
+      "rules_version": 2,
+      "snapshot_id": null,
+      "correction_deadline_at": "2026-12-16T12:00:00Z",
+      "created_at": "2026-12-14T12:00:00Z"
+    }
+  ],
+  "reports": [],
+  "audit_log": [
+    {
+      "id": 8001,
+      "actor_type": "staff",
+      "actor_id": 1,
+      "group": "settings",
+      "action": "tariff_initialized",
+      "object_type": "settings",
+      "object_id": "global",
+      "before": null,
+      "after": {
+        "top_rotation_step": 5
+      },
+      "internal_reason": "Стартовая конфигурация",
+      "created_at": "2026-11-25T00:00:00Z"
+    }
+  ]
+}

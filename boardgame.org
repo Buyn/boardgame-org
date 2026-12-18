@@ -84,9 +84,38 @@ mv /home/buyn/Downloads/boardgame-implementation-plan.md /home/buyn/Dev/emacs/bo
 **** по й выходит в прошолое и
 отключает режим рисования
 ** urgent 
-*** TODO ошибка установки символов в режими ресования.
+*** DONE ошибка установки символов в режими ресования.
 вместо замены сиболы под курсором. Там какойто произвол, символ удалется крсор смешае в лево, вообщем что очень сложное.
 нужно просто заменять символ под кусором, по команде вставить символ. Это гарантирует что размер поля не изменится после такой операции.
+*** DONE Исправлена ошибка смещения курсора влево при установке символа в режиме рисования.
+                                                                                                
+  Причина
+         
+  В функции boardgame-render-cell (boardgame-render.el:192-253) использовался save-excursion, а
+  после замены символа в (x, y) функция дополнительно удаляла и вставляла символ индикатора     
+  стека слева в (x-1, y). Из-за того, что маркер save-excursion смещался при удалении символа   
+  перед ним и оставался на месте при вставке, курсор каждый раз сдвигался на 1 позицию влево    
+  (при x > 0).                                                                                  
+              
+  Что изменено
+              
+  • **boardgame-render.el:192-253**:
+      • В режиме рисования (boardgame-draw--mode) boardgame-render-cell теперь заменяет только
+      один символ в (x, y) и не трогает ячейку (x-1, y).                                        
+      • Вместо save-excursion сохраняется и явно восстанавливается точная числовая позиция
+      курсора (orig-pos), поэтому курсор остаётся на месте, а размер буфера не меняется.        
+  • **test-boardgame-org.el:1340-1366**:                                                        
+      • Добавлен регрессионный тест boardgame-test-draw-point-paint-preserves-cursor-and-size,
+      проверяющий замену символа под курсором, сохранение позиции курсора и неизменность размера
+      поля.
+           
+  
+  Проверка
+          
+  Запущен полный набор тестов (emacs --batch -L . -l test-boardgame-org.el -f ert-run-tests-
+  batch-and-exit): все 31/31 тестов прошли успешно.
+
+
 ** TODO in progress
 *** TODO подскажи
 есть ли функция поместить первый обект из руки на стол?
@@ -162,8 +191,6 @@ F boardgame-test-stack-consolidation-and-glyph
 #+end_src
 
 ** todo
-*** нужна ундо команда для режима рисования
-можно ли использовать стандартные функции ундо?
 *** единая функция запуска
 сейчас для открытия борда нужно сделать две команыд
 например
@@ -175,7 +202,10 @@ F boardgame-test-stack-consolidation-and-glyph
 (boardgame-start-board "/home/buyn/Dev/emacs/boardgame-world/ferst-world/board.org")
 и програма предпологает что борд лежит в корнивеке мир. 
 и сразу формирует открытие мира и за тем указаного борда.
+*** непонятно а как рабоатет region
 
+*** нужна ундо команда для режима рисования
+можно ли использовать стандартные функции ундо?
 *** Stage 8
 **** 
 @boardgame-org.md @boardgame-org-interface.md @boardgame-implementation-plan.md
@@ -213,6 +243,7 @@ aider --architect --model gemini/gemini-2.5-pro boardgame-org-interface.md board
 ** backlog
 * RUN
 ** antigravity
+cd ~/Dev/emacs/boardgame-org && agy 
 
 cd ~/Dev/emacs/boardgame-org
 agy --conversation=024b5e2e-a231-454c-8063-aaca3e7bcd90
@@ -238,10 +269,10 @@ agy --conversation=1ad1fefa-813f-4a5c-95d7-728ff6a09cb0
 ;; (evil-define-key 'insert boardgame-draw-mode-map (kbd "d q") #'boardgame-draw-toggle) 
 ;; (evil-define-key 'insert boardgame-draw-mode-map (kbd "d f") #'boardgame-draw-follow-toggle) 
 ;; (evil-define-key 'insert boardgame-draw-mode-map (kbd "f1 f1") #'boardgame-draw-follow-toggle) 
-(evil-define-key 'normal org-mode-map (kbd "f8 <SPC>") #'boardgame-org-menu/body) 
+(evil-define-key 'normal org-mode-map (kbd "<f8> <SPC>") #'boardgame-org-menu/body) 
 
 
-(defhydra boardgame-draw-menu (:color red)
+(defhydra boardgame-draw-menu (:color pink)
     ("SPC" boardgame-draw-point-paint "point-paint")
     ("d" boardgame-draw-toggle "togle")
     ("f" boardgame-draw-follow-toggle "follow")
@@ -249,12 +280,16 @@ agy --conversation=1ad1fefa-813f-4a5c-95d7-728ff6a09cb0
     ("c" boardgame-draw-set-foreground "foreground")
     ("C" boardgame-draw-set-background "background")
     ("t" boardgame-text-mode-toggle "text")
+    ("r" boardgame-draw-recent-glyphs "recent")
     ;; (define-key map (kbd "<f6>") #'boardgame-draw-recent-glyphs)
     ;; (define-key map (kbd "C-l") #'boardgame-render-cell)
-    ("p" boardgame-draw-pipette "pipette")
-    ("r" boardgame-draw-fill-region "fill-region")
+    ("h" evil-backward-char "<")
+    ("j" evil-next-line "v")
+    ("k" evil-previous-line "^")
+    ("l" evil-forward-char ">")
+    ("F" boardgame-draw-fill-region "fill-region")
     ("q" nil)
-  )
+  ) 
 
 
 (defhydra boardgame-org-menu (:color blue)
@@ -266,10 +301,10 @@ agy --conversation=1ad1fefa-813f-4a5c-95d7-728ff6a09cb0
     ("q" nil)
   )
 
-(defhydra boardgame-mode-menu (:color red)
+(defhydra boardgame-mode-menu (:color pink)
     ;; ("SPC" boardgame-open-hand "point-paint")
     ("d" boardgame-draw-menu/body "draw" :color blue)
-    ("F1" boardgame-describe-object "describe")
+    ("<F1>" boardgame-describe-object "describe")
     ("D" boardgame-describe-object "describe")
     ("?" boardgame-describe-object "describe")
     ("o" boardgame-open-object "open" :color blue)
@@ -285,9 +320,9 @@ agy --conversation=1ad1fefa-813f-4a5c-95d7-728ff6a09cb0
     ("c" boardgame-stack-create-at-point "create-stack")
     ("G" boardgame-navigate-to-board-coord "goto")
     ("r" boardgame-board-refresh "refresh")
-    ("F2" boardgame-save-board "boardgame-save-board")
+    ("<F2>" boardgame-save-board "boardgame-save-board")
     ("q" nil)
-  )
+  ) 
 
 
 (boardgame-start "/home/buyn/Dev/emacs/boardgame-world/ferst-world")

@@ -1,0 +1,47 @@
+{
+  "tariffs": [
+    {
+      "id": 1,
+      "section": "regular",
+      "duration_days": 30,
+      "price_kzt": 1000,
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": 2,
+      "section": "top",
+      "duration_days": 3,
+      "price_kzt": 1500,
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": 3,
+      "section": "top",
+      "duration_days": 7,
+      "price_kzt": 2000,
+      "active": true,
+      "version": 1
+    },
+    {
+      "id": 4,
+      "section": "top",
+      "duration_days": 30,
+      "price_kzt": 6000,
+      "active": true,
+      "version": 1
+    }
+  ],
+  "boost_prices": [
+    {
+      "id": 1,
+      "price_kzt": 900,
+      "effective_from": "2026-11-25T00:00:00Z",
+      "active": true
+    }
+  ],
+  "settings": {
+    "top_rotation_step": 5
+  }
+}

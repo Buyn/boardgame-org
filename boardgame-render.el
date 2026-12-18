@@ -191,14 +191,15 @@ Applies line truncation and proper text properties."
 
 (defun boardgame-render-cell (board buffer x y)
   "Update single cell at (X, Y) on BOARD in BUFFER.
-Also re-evaluates the stack indicator at (X-1, Y)."
+Also re-evaluates the stack indicator at (X-1, Y) when not in drawing mode."
   (when (and (>= x 0) (< x (boardgame-board-width board))
              (>= y 0) (< y (boardgame-board-height board)))
-    (let ((inhibit-read-only t)
-          (objs (unless (bound-and-true-p boardgame-draw--mode)
-                  (boardgame-board-get-objects board x y))))
+    (let ((inhibit-read-only t))
       (with-current-buffer buffer
-        (save-excursion
+        (let* ((orig-pos (point))
+               (draw-mode (bound-and-true-p boardgame-draw--mode))
+               (objs (unless draw-mode
+                       (boardgame-board-get-objects board x y))))
           ;; Update object glyph or felt at (x, y)
           (let ((pos (boardgame-render-coord-to-pos board x y)))
             (goto-char pos)
@@ -224,8 +225,8 @@ Also re-evaluates the stack indicator at (X-1, Y)."
                                      str)
                 (insert str))))
 
-          ;; Update indicator at (x-1, y) if x > 0
-          (when (> x 0)
+          ;; Update indicator at (x-1, y) if x > 0 and not in drawing mode
+          (when (and (not draw-mode) (> x 0))
             (let* ((ind-pos (boardgame-render-coord-to-pos board (1- x) y))
                    (ind-objs (boardgame-board-get-objects board (1- x) y)))
               ;; Only render indicator if (x-1, y) does not have its own object
@@ -248,6 +249,7 @@ Also re-evaluates the stack indicator at (X-1, Y)."
                                                'boardgame-x (1- x) 'boardgame-y y
                                                'boardgame-cell-type :felt)
                                          str)
-                    (insert str)))))))))))
+                    (insert str))))))
+          (goto-char orig-pos))))))
 
 ;;; boardgame-render.el ends here
